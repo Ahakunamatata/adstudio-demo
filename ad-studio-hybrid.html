@@ -1,0 +1,4247 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AD Studio</title>
+<style>
+:root{
+  --bg:#090a0f;
+  --bg-soft:#12141b;
+  --panel:rgba(18,20,27,.9);
+  --panel-strong:rgba(18,20,27,.98);
+  --line:rgba(255,255,255,.08);
+  --line-soft:rgba(255,255,255,.05);
+  --text:#f3f4f7;
+  --muted:rgba(243,244,247,.58);
+  --soft:rgba(243,244,247,.24);
+  --gold:#f3c974;
+  --gold-deep:#ce9343;
+  --blue:#84b9ff;
+  --blue-deep:#5b83ea;
+  --mint:#79e9b0;
+  --pink:#f09ea2;
+  --amber:#f1c56a;
+  --danger:#f07f7f;
+  --home-bg:#eef3fa;
+  --home-line:#d7dee8;
+  --home-text:#1d2742;
+  --home-muted:#61708b;
+  --shadow:0 24px 80px rgba(0,0,0,.38);
+}
+
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;}
+body{
+  font-family:"SF Pro Display","PingFang SC","Microsoft YaHei",sans-serif;
+  background:radial-gradient(circle at top left, rgba(243,201,116,.14), transparent 28%), radial-gradient(circle at top right, rgba(91,131,234,.16), transparent 30%), linear-gradient(180deg, #0b0c11 0%, #07080b 100%);
+  color:var(--text);
+  overflow:hidden;
+}
+body::before{
+  content:"";
+  position:fixed;
+  inset:0;
+  background:
+    linear-gradient(rgba(255,255,255,.015) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.015) 1px, transparent 1px);
+  background-size:28px 28px;
+  mask-image:radial-gradient(circle at center, #000 55%, transparent 92%);
+  opacity:.28;
+  pointer-events:none;
+}
+button,input,textarea,select{font:inherit;}
+button{cursor:pointer;}
+::-webkit-scrollbar{width:6px;height:6px;}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,.12);border-radius:999px;}
+
+.screen{
+  position:absolute;
+  inset:0;
+  display:none;
+}
+.screen.show{display:block;}
+
+.btn{
+  border:none;
+  border-radius:14px;
+  padding:10px 16px;
+  font-size:12px;
+  font-weight:700;
+  transition:.18s ease;
+  white-space:nowrap;
+}
+.btn:hover{transform:translateY(-1px);}
+.btn-primary{background:linear-gradient(135deg, var(--gold), var(--gold-deep));color:#11141b;}
+.btn-secondary{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);color:var(--text);}
+.btn-ghost{background:transparent;border:1px solid rgba(255,255,255,.12);color:rgba(243,244,247,.84);}
+.btn-success{background:linear-gradient(135deg, var(--mint), #47c98e);color:#08110d;}
+.btn-muted{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);color:rgba(243,244,247,.34);}
+.btn-full{width:100%;}
+
+.home-view{
+  background:
+    radial-gradient(circle at 20% 0%, rgba(123,162,255,.18), transparent 24%),
+    radial-gradient(circle at 82% 10%, rgba(243,201,116,.18), transparent 24%),
+    linear-gradient(180deg, #eef4fb 0%, #e8eef7 100%);
+  color:var(--home-text);
+}
+.home-view::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  background-image:radial-gradient(circle, rgba(71,89,120,.12) 1px, transparent 1px);
+  background-size:22px 22px;
+  opacity:.36;
+  pointer-events:none;
+}
+.home-scroll{
+  position:relative;
+  height:100%;
+  overflow:auto;
+  padding:26px 32px 42px;
+}
+.hero{
+  position:relative;
+  border:1px solid rgba(29,39,66,.08);
+  border-radius:36px;
+  padding:56px 48px 46px;
+  background:
+    radial-gradient(circle at 50% 18%, rgba(112,153,255,.18), transparent 22%),
+    linear-gradient(180deg, rgba(255,255,255,.88), rgba(255,255,255,.82));
+  box-shadow:0 24px 80px rgba(88,106,140,.16);
+  overflow:hidden;
+}
+.hero::after{
+  content:"";
+  position:absolute;
+  inset:auto 10% -40px 10%;
+  height:120px;
+  background:radial-gradient(circle, rgba(96,138,230,.16), transparent 68%);
+  filter:blur(18px);
+}
+.hero-tag{
+  display:inline-flex;
+  align-items:center;
+  padding:10px 18px;
+  border-radius:999px;
+  border:1px solid rgba(29,39,66,.08);
+  background:rgba(255,255,255,.72);
+  color:#6680ad;
+  font-size:12px;
+  font-weight:700;
+  letter-spacing:.22em;
+  text-transform:uppercase;
+}
+.hero h1{
+  max-width:840px;
+  margin:24px auto 0;
+  text-align:center;
+  font-size:64px;
+  line-height:1.06;
+  font-weight:800;
+  letter-spacing:-.05em;
+  color:#16213d;
+}
+.hero h1 .accent{color:#4357f4;}
+.hero-copy{
+  max-width:760px;
+  margin:24px auto 0;
+  text-align:center;
+  font-size:18px;
+  line-height:1.8;
+  color:var(--home-muted);
+}
+.hero-actions{
+  display:flex;
+  justify-content:center;
+  gap:14px;
+  margin-top:34px;
+}
+.hero-actions .btn{
+  min-width:176px;
+  border-radius:18px;
+  padding:15px 22px;
+  font-size:16px;
+}
+.hero-actions .btn-primary{
+  background:linear-gradient(135deg, #0f1528, #1c2240);
+  color:#fff;
+}
+.hero-actions .btn-secondary{
+  background:rgba(255,255,255,.78);
+  border:1px solid rgba(29,39,66,.08);
+  color:#24314f;
+}
+
+.home-tabs{
+  display:flex;
+  gap:10px;
+  margin:22px 0 18px;
+}
+.home-tab{
+  padding:10px 16px;
+  border-radius:999px;
+  border:1px solid rgba(29,39,66,.08);
+  background:rgba(255,255,255,.68);
+  color:#4b5d7e;
+  font-size:14px;
+  font-weight:700;
+}
+.home-tab.active{
+  background:#0f1528;
+  color:#fff;
+  box-shadow:0 10px 24px rgba(15,21,40,.12);
+}
+
+.home-content{display:none;}
+.home-content.show{display:block;}
+
+.project-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit, minmax(260px, 1fr));
+  gap:16px;
+}
+.project-card{
+  position:relative;
+  min-height:250px;
+  overflow:hidden;
+  border-radius:28px;
+  border:1px solid rgba(29,39,66,.08);
+  background:linear-gradient(180deg, rgba(255,255,255,.84), rgba(255,255,255,.7));
+  box-shadow:0 18px 48px rgba(86,103,135,.14);
+  cursor:pointer;
+  transition:.2s ease;
+}
+.project-card:hover{transform:translateY(-2px);box-shadow:0 24px 56px rgba(86,103,135,.18);}
+.project-card.new{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-direction:column;
+  background:linear-gradient(180deg, rgba(255,255,255,.86), rgba(244,247,251,.72));
+  color:#2f3b57;
+}
+.new-plus{
+  width:64px;
+  height:64px;
+  border-radius:50%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:34px;
+  color:#2f3b57;
+  border:1px dashed rgba(47,59,87,.22);
+  background:rgba(255,255,255,.7);
+  margin-bottom:14px;
+}
+.new-title{font-size:18px;font-weight:800;}
+.new-sub{margin-top:6px;font-size:13px;color:#6a7a96;}
+
+.project-visual{
+  position:relative;
+  height:172px;
+  overflow:hidden;
+  background:#1a2336;
+}
+.project-visual::before,
+.project-visual::after{
+  content:"";
+  position:absolute;
+  border-radius:50%;
+  opacity:.78;
+}
+.project-visual::before{
+  width:140px;
+  height:140px;
+  top:18px;
+  left:16px;
+  background:rgba(75,168,255,.32);
+}
+.project-visual::after{
+  width:168px;
+  height:168px;
+  right:4px;
+  top:10px;
+  background:rgba(30,209,133,.2);
+}
+.project-mini{
+  position:absolute;
+  padding:8px 12px;
+  border-radius:16px;
+  background:rgba(255,255,255,.1);
+  color:#fff;
+  backdrop-filter:blur(10px);
+}
+.project-mini.title{
+  top:12px;
+  left:12px;
+  font-size:18px;
+  font-weight:800;
+}
+.project-mini.sub{
+  bottom:18px;
+  right:16px;
+  font-size:11px;
+  letter-spacing:.04em;
+}
+.project-meta{
+  padding:16px 18px 18px;
+}
+.project-top{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:10px;
+}
+.project-name{
+  font-size:22px;
+  font-weight:800;
+  color:#17223f;
+}
+.project-badge{
+  display:inline-flex;
+  align-items:center;
+  padding:5px 10px;
+  border-radius:999px;
+  background:rgba(67,87,244,.08);
+  color:#4b57ea;
+  font-size:11px;
+  font-weight:800;
+}
+.project-desc{
+  margin-top:10px;
+  font-size:13px;
+  line-height:1.7;
+  color:#66789a;
+  min-height:44px;
+}
+.project-foot{
+  margin-top:12px;
+  font-size:12px;
+  color:#8391ab;
+}
+
+.asset-layout{
+  display:grid;
+  grid-template-columns:220px 1fr;
+  gap:16px;
+}
+.asset-sidebar{
+  padding:16px;
+  border-radius:26px;
+  border:1px solid rgba(29,39,66,.08);
+  background:rgba(255,255,255,.72);
+  box-shadow:0 18px 48px rgba(86,103,135,.12);
+}
+.asset-kicker{
+  font-size:12px;
+  letter-spacing:.2em;
+  color:#8796b0;
+  text-transform:uppercase;
+}
+.asset-title{
+  margin-top:8px;
+  font-size:20px;
+  font-weight:800;
+  color:#182340;
+}
+.asset-primary,
+.asset-secondary{
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  margin-top:18px;
+}
+.asset-tab{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:12px 14px;
+  border-radius:16px;
+  border:1px solid rgba(29,39,66,.08);
+  background:rgba(255,255,255,.68);
+  color:#51617f;
+  font-size:14px;
+  font-weight:700;
+}
+.asset-tab.active{
+  background:#0f1528;
+  color:#fff;
+}
+.asset-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit, minmax(260px, 1fr));
+  gap:16px;
+}
+.asset-card{
+  overflow:hidden;
+  border-radius:28px;
+  border:1px solid rgba(29,39,66,.08);
+  background:rgba(255,255,255,.76);
+  box-shadow:0 18px 48px rgba(86,103,135,.12);
+}
+.asset-preview{
+  position:relative;
+  height:240px;
+  background:linear-gradient(135deg, #202a3d, #111826);
+  overflow:hidden;
+}
+.asset-preview::before,
+.asset-preview::after{
+  content:"";
+  position:absolute;
+  border-radius:50%;
+}
+.asset-preview::before{
+  width:170px;
+  height:170px;
+  top:8px;
+  left:14px;
+  background:rgba(78,170,255,.28);
+}
+.asset-preview::after{
+  width:198px;
+  height:198px;
+  right:-12px;
+  top:28px;
+  background:rgba(36,189,137,.18);
+}
+.asset-pill{
+  position:absolute;
+  left:14px;
+  top:14px;
+  padding:6px 10px;
+  border-radius:999px;
+  background:rgba(255,255,255,.12);
+  color:#f8f8fa;
+  font-size:11px;
+  font-weight:800;
+}
+.asset-card-body{padding:16px 18px 18px;}
+.asset-name{
+  font-size:22px;
+  font-weight:800;
+  color:#17223f;
+}
+.asset-copy{
+  margin-top:8px;
+  font-size:13px;
+  line-height:1.75;
+  color:#677998;
+}
+.asset-foot{
+  margin-top:12px;
+  font-size:12px;
+  color:#8998b1;
+}
+
+.workspace{
+  background:
+    radial-gradient(circle at 16% 8%, rgba(243,201,116,.07), transparent 22%),
+    radial-gradient(circle at 86% 0%, rgba(91,131,234,.14), transparent 26%),
+    linear-gradient(180deg, #0a0b10 0%, #06070b 100%);
+}
+.topbar{
+  height:58px;
+  display:flex;
+  align-items:center;
+  gap:14px;
+  padding:0 16px;
+  border-bottom:1px solid var(--line-soft);
+  background:rgba(8,9,12,.84);
+  backdrop-filter:blur(18px);
+  position:relative;
+  z-index:20;
+}
+.topbar::after{
+  content:"";
+  position:absolute;
+  left:0;
+  right:0;
+  bottom:0;
+  height:1px;
+  background:linear-gradient(90deg, transparent, rgba(243,201,116,.28), transparent);
+}
+.logo{
+  font-size:17px;
+  font-weight:800;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+}
+.logo b{color:var(--gold);}
+.home-link{
+  border:none;
+  border-radius:12px;
+  padding:8px 12px;
+  background:rgba(255,255,255,.05);
+  color:rgba(243,244,247,.8);
+  font-size:12px;
+}
+.project-wrap{
+  display:flex;
+  flex-direction:column;
+  gap:2px;
+  min-width:0;
+}
+.project-label{
+  font-size:10px;
+  letter-spacing:.18em;
+  text-transform:uppercase;
+  color:rgba(243,244,247,.24);
+}
+.project-current{
+  font-size:13px;
+  font-weight:700;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.status-chip{
+  padding:6px 10px;
+  border-radius:999px;
+  border:1px solid rgba(243,201,116,.18);
+  background:rgba(243,201,116,.08);
+  color:var(--gold);
+  font-size:10px;
+  font-weight:800;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+}
+.topbar-spacer{margin-left:auto;}
+.avatar{
+  width:32px;
+  height:32px;
+  border-radius:50%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:linear-gradient(135deg, var(--gold), var(--gold-deep));
+  color:#11151d;
+  font-size:12px;
+  font-weight:800;
+}
+
+.workspace-shell{display:flex;height:calc(100% - 58px);}
+.left{
+  width:410px;
+  min-width:410px;
+  position:relative;
+  border-right:1px solid var(--line-soft);
+  background:linear-gradient(180deg, rgba(18,20,27,.94), rgba(10,12,16,.96));
+  z-index:12;
+}
+.left::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:linear-gradient(180deg, rgba(243,201,116,.03), transparent 18%);
+  pointer-events:none;
+}
+.left-scroll{
+  height:100%;
+  overflow:auto;
+  padding:16px 16px 28px;
+}
+.left-kicker{
+  margin-bottom:16px;
+  padding:14px;
+  border-radius:18px;
+  border:1px solid rgba(255,255,255,.06);
+  background:rgba(255,255,255,.025);
+}
+.lk-tag{
+  font-size:10px;
+  letter-spacing:.18em;
+  text-transform:uppercase;
+  color:rgba(243,244,247,.28);
+}
+.lk-title{
+  margin-top:5px;
+  font-size:15px;
+  font-weight:800;
+}
+.lk-text{
+  margin-top:6px;
+  font-size:11px;
+  line-height:1.7;
+  color:var(--muted);
+}
+
+.wf-step{margin-bottom:4px;}
+.wf-head{
+  width:100%;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:11px 12px;
+  border:none;
+  border-radius:16px;
+  background:transparent;
+  color:inherit;
+  text-align:left;
+}
+.wf-head:hover{background:rgba(255,255,255,.025);}
+.wf-head.on{
+  border:1px solid rgba(243,201,116,.16);
+  background:linear-gradient(135deg, rgba(243,201,116,.08), rgba(255,255,255,.03));
+}
+.wf-head.locked{opacity:.44;}
+.wf-dot{
+  width:26px;
+  height:26px;
+  border-radius:50%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-shrink:0;
+  font-size:11px;
+}
+.wf-dot.done{background:rgba(121,233,176,.12);color:var(--mint);}
+.wf-dot.cur{background:rgba(243,201,116,.15);color:var(--gold);}
+.wf-dot.fut{background:rgba(255,255,255,.05);color:rgba(243,244,247,.2);}
+.wf-label{flex:1;font-size:13px;font-weight:800;}
+.wf-label.done{color:rgba(243,244,247,.5);}
+.wf-label.cur{color:var(--gold);}
+.wf-label.fut{color:rgba(243,244,247,.3);}
+.wf-meta{
+  font-size:9px;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  color:rgba(243,244,247,.22);
+}
+.wf-body{display:none;padding:8px 0 14px 36px;}
+.wf-body.open{display:block;}
+.wf-line{width:1px;height:8px;margin-left:24px;background:var(--line-soft);}
+
+.body-note{
+  margin-bottom:10px;
+  font-size:11px;
+  line-height:1.65;
+  color:var(--muted);
+}
+.inline-note{
+  margin-top:8px;
+  padding:10px 11px;
+  border-radius:12px;
+  border:1px solid rgba(243,201,116,.12);
+  background:rgba(243,201,116,.05);
+  font-size:10px;
+  line-height:1.65;
+  color:rgba(243,244,247,.72);
+}
+.fd{margin-bottom:10px;}
+.fd label,
+.ne-fd label{
+  display:block;
+  margin-bottom:6px;
+  font-size:10px;
+  font-weight:800;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  color:rgba(243,244,247,.32);
+}
+.fd input,.fd textarea,.fd select,
+.ne-fd input,.ne-fd textarea,.ne-fd select{
+  width:100%;
+  border-radius:12px;
+  border:1px solid rgba(255,255,255,.08);
+  background:rgba(255,255,255,.03);
+  color:var(--text);
+  padding:10px 11px;
+  font-size:12px;
+  outline:none;
+  resize:vertical;
+}
+.fd input:focus,.fd textarea:focus,.fd select:focus,
+.ne-fd input:focus,.ne-fd textarea:focus,.ne-fd select:focus{
+  border-color:rgba(243,201,116,.34);
+  box-shadow:0 0 0 3px rgba(243,201,116,.08);
+}
+.r2,.r3{display:grid;gap:8px;}
+.r2{grid-template-columns:1fr 1fr;}
+.r3{grid-template-columns:repeat(3, 1fr);}
+.inline-action{
+  display:grid;
+  grid-template-columns:1fr 104px;
+  gap:8px;
+}
+.field-hint{
+  margin-top:6px;
+  font-size:10px;
+  color:rgba(243,244,247,.32);
+}
+.sub-label{
+  margin:10px 0 6px;
+  font-size:10px;
+  font-weight:800;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  color:rgba(243,244,247,.28);
+}
+.preview-list{display:flex;flex-direction:column;gap:8px;}
+.prompt-preview{
+  padding:11px;
+  border-radius:14px;
+  border:1px solid rgba(255,255,255,.05);
+  background:rgba(255,255,255,.02);
+  transition:.18s ease;
+  cursor:pointer;
+}
+.prompt-preview:hover{
+  border-color:rgba(243,201,116,.18);
+  transform:translateX(2px);
+}
+.prompt-preview.stale{
+  border-color:rgba(243,201,116,.24);
+  background:rgba(243,201,116,.04);
+}
+.pp-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  margin-bottom:6px;
+}
+.pp-name{
+  font-size:11px;
+  font-weight:800;
+}
+.pp-prompt{
+  font-size:10px;
+  line-height:1.6;
+  color:var(--muted);
+  display:-webkit-box;
+  -webkit-box-orient:vertical;
+  -webkit-line-clamp:2;
+  overflow:hidden;
+}
+.pp-meta{
+  margin-top:8px;
+  font-size:9px;
+  color:rgba(243,244,247,.28);
+}
+.pp-warning{
+  margin-top:6px;
+  font-size:9px;
+  color:var(--gold);
+}
+.pp-actions{
+  display:flex;
+  gap:6px;
+  margin-top:8px;
+}
+.mini-btn{
+  border-radius:999px;
+  padding:5px 8px;
+  border:1px solid rgba(255,255,255,.08);
+  background:rgba(255,255,255,.03);
+  color:rgba(243,244,247,.74);
+  font-size:9px;
+  font-weight:800;
+}
+.mini-btn:hover{border-color:rgba(243,201,116,.18);color:var(--gold);}
+.badge{
+  display:inline-flex;
+  align-items:center;
+  padding:3px 7px;
+  border-radius:999px;
+  font-size:8px;
+  font-weight:800;
+  letter-spacing:.04em;
+  text-transform:uppercase;
+}
+.b-done{background:rgba(121,233,176,.14);color:var(--mint);}
+.b-ing{background:rgba(243,201,116,.14);color:var(--gold);}
+.b-wait{background:rgba(255,255,255,.05);color:rgba(243,244,247,.36);}
+
+.right{
+  flex:1;
+  position:relative;
+  overflow:hidden;
+  background:
+    radial-gradient(circle at 20% 12%, rgba(243,201,116,.06), transparent 16%),
+    radial-gradient(circle at 86% 14%, rgba(91,131,234,.08), transparent 18%),
+    #090a0e;
+}
+.canvas{
+  position:absolute;
+  inset:0;
+  overflow:auto;
+}
+.canvas-inner{
+  min-height:100%;
+  padding:32px 32px 84px;
+}
+.canvas-scale{
+  position:relative;
+  min-width:100%;
+  min-height:100%;
+  width:max-content;
+  transform-origin:top left;
+}
+.links-layer{
+  position:absolute;
+  inset:0;
+  overflow:visible;
+  pointer-events:none;
+}
+.link-path{
+  fill:none;
+  stroke-width:1.5;
+  stroke-linecap:round;
+}
+.link-path.text{stroke:rgba(132,185,255,.4);}
+.link-path.image{stroke:rgba(241,197,106,.32);}
+.link-path.video{stroke:rgba(121,233,176,.32);}
+.link-path.asset{stroke:rgba(240,158,162,.34);}
+.link-path.draft-core{
+  stroke:#7ec9ff;
+  stroke-width:2.4;
+  stroke-dasharray:8 8;
+  animation:draftDash 1s linear infinite;
+}
+.link-path.draft-glow{
+  stroke:rgba(126,201,255,.2);
+  stroke-width:8;
+}
+.link-dot{fill:rgba(243,244,247,.32);}
+
+.c-empty{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  min-height:calc(100vh - 180px);
+  border-radius:30px;
+  border:1px dashed rgba(255,255,255,.07);
+  background:rgba(255,255,255,.018);
+}
+.ce-i{font-size:44px;opacity:.08;margin-bottom:12px;}
+.ce-t{font-size:14px;font-weight:800;color:rgba(243,244,247,.22);}
+.ce-s{margin-top:8px;font-size:11px;color:rgba(243,244,247,.14);}
+
+.canvas-section{
+  display:none;
+  position:relative;
+  margin-bottom:24px;
+}
+.canvas-section.show{display:block;}
+.section-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  margin-bottom:10px;
+}
+.section-label{
+  font-size:10px;
+  font-weight:800;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+  color:rgba(243,244,247,.16);
+}
+.section-meta{
+  display:flex;
+  gap:6px;
+  flex-wrap:wrap;
+}
+.section-pill{
+  display:inline-flex;
+  align-items:center;
+  padding:4px 8px;
+  border-radius:999px;
+  background:rgba(255,255,255,.035);
+  color:rgba(243,244,247,.42);
+  font-size:9px;
+  font-weight:800;
+}
+.node-row{
+  display:flex;
+  gap:16px;
+  align-items:flex-start;
+  flex-wrap:wrap;
+}
+
+.node-card{
+  position:relative;
+  border-radius:22px;
+  border:1px solid rgba(255,255,255,.08);
+  background:linear-gradient(180deg, rgba(19,21,28,.95), rgba(12,14,19,.96));
+  box-shadow:var(--shadow);
+  transition:.18s ease;
+  overflow:visible;
+}
+.node-card:hover{border-color:rgba(243,201,116,.18);}
+.node-card.hl{
+  border-color:rgba(243,201,116,.34);
+  box-shadow:0 0 0 1px rgba(243,201,116,.18), 0 18px 62px rgba(0,0,0,.34);
+}
+.node-card.connect-target{
+  border-color:rgba(126,201,255,.38);
+  box-shadow:0 0 0 1px rgba(126,201,255,.18), 0 18px 62px rgba(0,0,0,.34);
+}
+.node-card.custom{
+  cursor:grab;
+  user-select:none;
+  touch-action:none;
+}
+.node-card.custom.dragging{
+  cursor:grabbing;
+  z-index:24;
+}
+.node-card.text{width:min(420px, 100%);}
+.node-card.image,.node-card.video,.node-card.asset{width:228px;}
+.node-card.workflow.image,.node-card.workflow.video{width:240px;}
+
+.kind-pill,
+.tag-pill{
+  position:absolute;
+  top:-11px;
+  z-index:3;
+  padding:4px 8px;
+  border-radius:999px;
+  font-size:8px;
+  font-weight:800;
+  letter-spacing:.06em;
+  text-transform:uppercase;
+}
+.kind-pill{left:12px;}
+.tag-pill{right:12px;}
+.kind-text{background:rgba(132,185,255,.18);color:var(--blue);}
+.kind-image{background:rgba(241,197,106,.18);color:var(--amber);}
+.kind-video{background:rgba(121,233,176,.18);color:var(--mint);}
+.kind-asset{background:rgba(240,158,162,.18);color:var(--pink);}
+.tag-insight{background:rgba(132,185,255,.12);color:#a7d0ff;}
+.tag-script{background:rgba(243,201,116,.12);color:var(--gold);}
+.tag-character{background:rgba(240,158,162,.12);color:var(--pink);}
+.tag-scene{background:rgba(182,214,122,.12);color:#c5e67b;}
+.tag-storyboard{background:rgba(144,151,255,.12);color:#a1aaff;}
+.tag-video{background:rgba(121,233,176,.12);color:var(--mint);}
+.tag-custom{background:rgba(255,255,255,.08);color:rgba(243,244,247,.68);}
+
+.node-status{
+  position:absolute;
+  left:12px;
+  bottom:12px;
+  z-index:3;
+  padding:4px 8px;
+  border-radius:999px;
+  background:rgba(0,0,0,.44);
+  font-size:8px;
+  font-weight:800;
+}
+.status-done{color:var(--mint);}
+.status-wait{color:rgba(243,244,247,.42);}
+.status-dirty{color:var(--gold);}
+
+.node-media{
+  position:relative;
+  height:150px;
+  border-radius:22px 22px 0 0;
+  overflow:hidden;
+  background:linear-gradient(135deg, rgba(255,255,255,.04), rgba(255,255,255,.02));
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.node-media img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  display:block;
+}
+.media-placeholder{
+  width:100%;
+  height:100%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:28px;
+  color:rgba(243,244,247,.16);
+}
+.media-image{background:linear-gradient(135deg, rgba(241,197,106,.18), rgba(241,197,106,.04));}
+.media-video{background:linear-gradient(135deg, rgba(121,233,176,.18), rgba(121,233,176,.04));}
+.media-asset{background:linear-gradient(135deg, rgba(240,158,162,.16), rgba(240,158,162,.04));}
+.thumb-play{
+  position:absolute;
+  width:42px;
+  height:42px;
+  border-radius:50%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:rgba(0,0,0,.42);
+  border:1px solid rgba(255,255,255,.1);
+  font-size:16px;
+}
+
+.text-body{
+  padding:20px 18px 18px;
+  min-height:190px;
+}
+.node-title{
+  font-size:15px;
+  font-weight:800;
+  line-height:1.35;
+}
+.node-sub{
+  margin-top:6px;
+  font-size:11px;
+  color:var(--muted);
+  line-height:1.6;
+}
+.node-fields{
+  display:grid;
+  gap:7px;
+  margin-top:14px;
+}
+.node-field{
+  padding:8px 10px;
+  border-radius:12px;
+  border:1px solid rgba(255,255,255,.05);
+  background:rgba(255,255,255,.02);
+}
+.node-field-label{
+  font-size:9px;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  color:rgba(243,244,247,.3);
+}
+.node-field-value{
+  margin-top:4px;
+  font-size:11px;
+  line-height:1.55;
+  color:rgba(243,244,247,.86);
+}
+.insight-inline{
+  position:relative;
+}
+.insight-form{
+  display:grid;
+  gap:8px;
+  margin-top:14px;
+}
+.insight-row{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px;
+}
+.insight-cell{
+  display:grid;
+  gap:5px;
+}
+.insight-label{
+  font-size:9px;
+  font-weight:800;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  color:rgba(243,244,247,.3);
+}
+.insight-input,
+.insight-select,
+.insight-textarea{
+  width:100%;
+  border:none;
+  outline:none;
+  border-radius:12px;
+  border:1px solid rgba(255,255,255,.06);
+  background:rgba(255,255,255,.03);
+  color:rgba(243,244,247,.9);
+  padding:10px 11px;
+  font-size:11px;
+}
+.insight-input:focus,
+.insight-select:focus,
+.insight-textarea:focus{
+  border-color:rgba(243,201,116,.34);
+  box-shadow:0 0 0 3px rgba(243,201,116,.08);
+}
+.insight-textarea{
+  min-height:72px;
+  resize:vertical;
+}
+.insight-caption{
+  margin-top:10px;
+  font-size:10px;
+  line-height:1.6;
+  color:rgba(243,244,247,.42);
+}
+.script-scenes{
+  display:grid;
+  gap:8px;
+  margin-top:14px;
+}
+.script-scene{
+  padding:10px 12px;
+  border-radius:14px;
+  border:1px solid rgba(255,255,255,.05);
+  background:rgba(255,255,255,.02);
+}
+.scene-title{
+  font-size:11px;
+  font-weight:800;
+}
+.scene-desc{
+  margin-top:4px;
+  font-size:10px;
+  line-height:1.6;
+  color:var(--muted);
+}
+.scene-meta{
+  margin-top:5px;
+  font-size:9px;
+  color:rgba(243,201,116,.82);
+}
+.script-foot{
+  margin-top:12px;
+  font-size:10px;
+  color:#9bb8ff;
+}
+.custom-text-block{
+  margin-top:12px;
+  padding:10px 12px;
+  border-radius:14px;
+  border:1px solid rgba(255,255,255,.05);
+  background:rgba(255,255,255,.02);
+  font-size:11px;
+  line-height:1.65;
+  color:rgba(243,244,247,.84);
+}
+.node-info{
+  padding:14px 14px 16px;
+}
+.node-name{
+  font-size:13px;
+  font-weight:800;
+}
+.node-desc{
+  margin-top:4px;
+  font-size:10px;
+  line-height:1.55;
+  min-height:30px;
+  color:rgba(243,244,247,.38);
+}
+.node-meta{
+  margin-top:8px;
+  font-size:9px;
+  color:rgba(243,244,247,.26);
+}
+.dirty-banner{
+  display:none;
+  position:absolute;
+  left:12px;
+  top:14px;
+  padding:4px 8px;
+  border-radius:999px;
+  background:rgba(243,201,116,.14);
+  color:var(--gold);
+  font-size:8px;
+  font-weight:800;
+  z-index:3;
+}
+.node-card.input-changed .dirty-banner{display:inline-flex;}
+
+.node-handle{
+  position:absolute;
+  width:24px;
+  height:24px;
+  border:none;
+  padding:0;
+  border-radius:50%;
+  background:transparent;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  opacity:0;
+  transform:scale(.92);
+  transition:.16s ease;
+  z-index:4;
+}
+.node-card:hover .node-handle,
+.node-card.hl .node-handle,
+.node-handle.active{
+  opacity:1;
+  transform:scale(1);
+}
+.node-handle-top{top:-12px;left:50%;margin-left:-12px;}
+.node-handle-right{right:-12px;top:50%;margin-top:-12px;}
+.node-handle-bottom{bottom:-12px;left:50%;margin-left:-12px;}
+.node-handle-left{left:-12px;top:50%;margin-top:-12px;}
+.handle-orb{
+  width:20px;
+  height:20px;
+  border-radius:50%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  border:1px solid rgba(255,255,255,.12);
+  background:rgba(13,15,20,.98);
+  box-shadow:0 0 0 4px rgba(13,15,20,.6);
+  color:rgba(243,244,247,.54);
+  font-size:12px;
+}
+.node-handle:hover .handle-orb,
+.node-handle.active .handle-orb{
+  border-color:rgba(126,201,255,.36);
+  color:#7ec9ff;
+  box-shadow:0 0 0 6px rgba(126,201,255,.08);
+}
+
+.add-node-btn{
+  width:220px;
+  min-height:140px;
+  border-radius:22px;
+  border:1px dashed rgba(255,255,255,.1);
+  background:rgba(255,255,255,.015);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-direction:column;
+  gap:8px;
+  color:rgba(243,244,247,.3);
+}
+.add-node-btn:hover{
+  border-color:rgba(243,201,116,.22);
+  background:rgba(243,201,116,.05);
+  color:var(--gold);
+}
+.add-plus{font-size:28px;line-height:1;}
+.add-copy{
+  font-size:10px;
+  font-weight:800;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+}
+
+.czoom{
+  position:absolute;
+  right:16px;
+  bottom:16px;
+  display:flex;
+  align-items:center;
+  gap:6px;
+  padding:6px 8px;
+  border-radius:14px;
+  border:1px solid rgba(255,255,255,.08);
+  background:rgba(10,11,15,.84);
+  backdrop-filter:blur(16px);
+  z-index:40;
+}
+.czoom button{
+  width:28px;
+  height:28px;
+  border:none;
+  border-radius:10px;
+  background:rgba(255,255,255,.04);
+  color:rgba(243,244,247,.56);
+}
+.czoom button:hover{background:rgba(243,201,116,.12);color:var(--gold);}
+.czoom-value{
+  min-width:54px;
+  padding:0 10px;
+  font-size:10px;
+  font-weight:800;
+}
+
+.add-menu{
+  position:fixed;
+  z-index:80;
+  display:none;
+  min-width:220px;
+  padding:8px;
+  border-radius:18px;
+  border:1px solid rgba(255,255,255,.08);
+  background:rgba(18,20,27,.98);
+  box-shadow:var(--shadow);
+  backdrop-filter:blur(18px);
+}
+.add-menu.open{display:block;}
+.add-menu-title{
+  padding:4px 8px 8px;
+  font-size:9px;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  color:rgba(243,244,247,.28);
+}
+.add-menu-item{
+  width:100%;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:10px 12px;
+  border:none;
+  border-radius:12px;
+  background:transparent;
+  color:rgba(243,244,247,.68);
+  text-align:left;
+}
+.add-menu-item:hover{background:rgba(243,201,116,.08);color:var(--gold);}
+.ami-icon{width:18px;text-align:center;}
+
+.node-editor{
+  position:fixed;
+  z-index:70;
+  display:none;
+  width:360px;
+  border-radius:20px;
+  border:1px solid rgba(255,255,255,.09);
+  background:rgba(19,21,27,.98);
+  box-shadow:var(--shadow);
+  overflow:hidden;
+  backdrop-filter:blur(18px);
+}
+.node-editor.open{display:block;}
+.ne-header{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:14px 15px;
+  border-bottom:1px solid rgba(255,255,255,.06);
+}
+.ne-title-wrap{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  min-width:0;
+}
+.ne-title{
+  font-size:13px;
+  font-weight:800;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.ne-close{
+  width:28px;
+  height:28px;
+  border:none;
+  border-radius:10px;
+  background:rgba(255,255,255,.05);
+  color:rgba(243,244,247,.5);
+}
+.ne-type{
+  padding:4px 8px;
+  border-radius:999px;
+  font-size:8px;
+  font-weight:800;
+  letter-spacing:.06em;
+  text-transform:uppercase;
+}
+.ne-body{
+  max-height:560px;
+  overflow:auto;
+  padding:14px 15px 16px;
+}
+.editor-note{
+  margin-bottom:10px;
+  padding:10px 12px;
+  border-radius:12px;
+  border:1px solid rgba(243,201,116,.12);
+  background:rgba(243,201,116,.05);
+  font-size:10px;
+  line-height:1.6;
+  color:rgba(243,244,247,.7);
+}
+.editor-note.stale{border-color:rgba(243,201,116,.22);color:var(--gold);}
+.ne-r2{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.block-title{
+  margin-bottom:6px;
+  font-size:9px;
+  font-weight:800;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  color:rgba(243,244,247,.28);
+}
+.ref-block,.ver-block{margin-bottom:12px;}
+.ref-item{
+  display:flex;
+  gap:8px;
+  align-items:center;
+  padding:8px 9px;
+  border-radius:12px;
+  border:1px solid rgba(255,255,255,.05);
+  background:rgba(255,255,255,.02);
+}
+.ref-item + .ref-item{margin-top:6px;}
+.ref-item.stale{border-color:rgba(243,201,116,.18);}
+.ref-thumb{
+  width:30px;
+  height:30px;
+  border-radius:10px;
+  overflow:hidden;
+  background:rgba(255,255,255,.03);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-shrink:0;
+}
+.ref-thumb img{width:100%;height:100%;object-fit:cover;}
+.ref-name{font-size:10px;font-weight:800;}
+.ref-meta{font-size:9px;color:rgba(243,244,247,.34);margin-top:3px;}
+.ref-item.stale .ref-meta{color:var(--gold);}
+.ver-gallery{
+  display:flex;
+  gap:8px;
+  overflow:auto;
+  padding-bottom:4px;
+}
+.ver-thumb{
+  width:64px;
+  border:none;
+  background:none;
+  color:inherit;
+}
+.ver-frame{
+  width:64px;
+  height:64px;
+  border-radius:12px;
+  overflow:hidden;
+  position:relative;
+  border:2px solid transparent;
+  background:rgba(255,255,255,.03);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.ver-thumb.primary .ver-frame{border-color:var(--gold);}
+.ver-frame img{width:100%;height:100%;object-fit:cover;}
+.ver-copy{
+  padding:6px;
+  font-size:9px;
+  line-height:1.35;
+  color:rgba(243,244,247,.48);
+}
+.ver-star{
+  position:absolute;
+  top:4px;
+  right:4px;
+  width:16px;
+  height:16px;
+  border-radius:50%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:rgba(0,0,0,.5);
+  font-size:8px;
+}
+.ver-label{
+  margin-top:4px;
+  font-size:8px;
+  color:rgba(243,244,247,.44);
+  text-align:center;
+}
+.ne-cost{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:12px;
+  padding:10px 12px;
+  border-radius:12px;
+  border:1px solid rgba(243,201,116,.12);
+  background:rgba(243,201,116,.05);
+  font-size:10px;
+}
+.editor-actions{display:flex;gap:8px;}
+.editor-actions .btn{flex:1;}
+
+.reader-overlay,
+.edit-overlay{
+  position:absolute;
+  inset:0;
+  display:none;
+  z-index:62;
+  background:rgba(7,8,12,.94);
+}
+.reader-overlay.show,
+.edit-overlay.show{display:block;}
+.reader-shell{
+  height:100%;
+  overflow:auto;
+  padding:38px 40px 60px;
+}
+.reader-header{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  margin-bottom:28px;
+}
+.reader-kicker{
+  font-size:11px;
+  letter-spacing:.18em;
+  text-transform:uppercase;
+  color:rgba(243,244,247,.3);
+}
+.reader-title{
+  margin-top:8px;
+  font-size:44px;
+  font-weight:800;
+  line-height:1.08;
+  max-width:860px;
+}
+.reader-intro{
+  margin-top:18px;
+  max-width:780px;
+  font-size:16px;
+  line-height:1.9;
+  color:rgba(243,244,247,.72);
+}
+.reader-scenes{
+  margin-top:28px;
+  display:grid;
+  gap:14px;
+  max-width:880px;
+}
+.reader-scene{
+  padding:18px 20px;
+  border-radius:20px;
+  border:1px solid rgba(255,255,255,.06);
+  background:rgba(255,255,255,.03);
+}
+.reader-scene-title{
+  font-size:14px;
+  font-weight:800;
+  color:var(--gold);
+}
+.reader-scene-copy{
+  margin-top:8px;
+  font-size:14px;
+  line-height:1.9;
+  color:rgba(243,244,247,.78);
+}
+.reader-scene-meta{
+  margin-top:8px;
+  font-size:12px;
+  color:rgba(243,244,247,.42);
+}
+
+.edit-shell{
+  height:100%;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  text-align:center;
+}
+.edit-mark{font-size:54px;opacity:.08;}
+.edit-title{font-size:24px;font-weight:800;}
+.edit-copy{
+  max-width:360px;
+  font-size:13px;
+  line-height:1.75;
+  color:var(--muted);
+}
+
+.toast{
+  position:fixed;
+  left:20px;
+  bottom:20px;
+  z-index:90;
+  padding:10px 12px;
+  border-radius:12px;
+  border:1px solid rgba(255,255,255,.08);
+  background:rgba(15,17,22,.94);
+  color:rgba(243,244,247,.76);
+  font-size:11px;
+  opacity:0;
+  transform:translateY(10px);
+  transition:.2s ease;
+  pointer-events:none;
+}
+.toast.show{opacity:1;transform:translateY(0);}
+
+@keyframes draftDash{
+  from{stroke-dashoffset:0;}
+  to{stroke-dashoffset:-32;}
+}
+
+@media (max-width:1180px){
+  .hero h1{font-size:52px;}
+  .left{width:380px;min-width:380px;}
+}
+@media (max-width:980px){
+  .hero{padding:44px 30px 40px;}
+  .hero h1{font-size:40px;}
+  .hero-copy{font-size:16px;}
+  .asset-layout{grid-template-columns:1fr;}
+  .workspace-shell{flex-direction:column;}
+  .left{
+    width:100%;
+    min-width:0;
+    height:46%;
+    border-right:none;
+    border-bottom:1px solid var(--line-soft);
+  }
+  .right{height:54%;}
+}
+</style>
+</head>
+<body>
+
+<section class="screen home-view show" id="homeView">
+  <div class="home-scroll">
+    <div class="hero">
+      <div style="display:flex;justify-content:center;">
+        <span class="hero-tag">AdFrameLab Workspace</span>
+      </div>
+      <h1>Turn Product briefs into ad creatives,<br><span class="accent">shot by shot</span></h1>
+      <div class="hero-copy">Generate concepts, scripts, and shot-by-shot ad creatives in one workflow. Keep characters consistent, edit each scene, and move faster from brief to export-ready assets.</div>
+      <div class="hero-actions">
+        <button class="btn btn-primary" onclick="startNewProject()">＋ Start New Project</button>
+        <button class="btn btn-secondary" onclick="openRecentProject()">打开最近项目 →</button>
+      </div>
+    </div>
+
+    <div class="home-tabs">
+      <button class="home-tab active" id="homeTab-projects" onclick="setHomeTab('projects')">Projects</button>
+      <button class="home-tab" id="homeTab-assets" onclick="setHomeTab('assets')">Asset Center</button>
+    </div>
+
+    <div class="home-content show" id="homeContentProjects">
+      <div class="project-grid" id="projectGrid"></div>
+    </div>
+
+    <div class="home-content" id="homeContentAssets">
+      <div class="asset-layout">
+        <aside class="asset-sidebar">
+          <div class="asset-kicker">Asset Library</div>
+          <div class="asset-title">浏览已沉淀资产</div>
+          <div class="asset-primary">
+            <button class="asset-tab active" id="assetPrimary-image" onclick="setAssetPrimary('image')">图片</button>
+            <button class="asset-tab" id="assetPrimary-video" onclick="setAssetPrimary('video')">视频</button>
+          </div>
+          <div class="asset-secondary" id="assetSecondaryList"></div>
+        </aside>
+        <div class="asset-grid" id="assetGrid"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="screen workspace" id="workspaceView">
+  <div class="topbar">
+    <div class="logo"><b>AD</b> STUDIO</div>
+    <button class="home-link" onclick="goHome()">← 首页</button>
+    <div class="project-wrap">
+      <div class="project-label">Current Project</div>
+      <div class="project-current" id="projName">新项目</div>
+    </div>
+    <div class="status-chip" id="topStatus">Insight</div>
+    <div class="topbar-spacer"></div>
+    <div class="avatar">Y</div>
+  </div>
+
+  <div class="workspace-shell">
+    <aside class="left">
+      <div class="left-scroll">
+        <div class="left-kicker">
+          <div class="lk-tag">Narrative Ad Studio</div>
+          <div class="lk-title">把剧情广告生产流程做成真正可演示的工作台</div>
+        </div>
+
+        <div class="wf-step">
+          <button class="wf-head on" id="wh0" onclick="toggleStep(0)">
+            <span class="wf-dot cur" id="wd0">✦</span>
+            <span class="wf-label cur" id="wl0">产品洞察</span>
+            <span class="wf-meta">Step 1</span>
+          </button>
+          <div class="wf-body open" id="wb0">
+            <div class="fd">
+              <label>产品链接</label>
+              <div class="inline-action">
+                <input id="insightProductUrl" placeholder="https://shop.example.com/product">
+                <button class="btn btn-primary" onclick="handleInsightParse()">解析</button>
+              </div>
+            </div>
+            <div class="fd">
+              <label>剧情构思（选填）</label>
+              <textarea id="insightConcept" rows="3" placeholder="写下你想走的广告故事方向"></textarea>
+            </div>
+            <div class="r2">
+              <div class="fd">
+                <label>语言</label>
+                <select id="insightLanguage">
+                  <option>英语</option>
+                  <option>中文</option>
+                  <option>巴西葡语</option>
+                  <option>墨西哥西语</option>
+                  <option>日语</option>
+                </select>
+              </div>
+              <div class="fd">
+                <label>尺寸</label>
+                <select id="insightSize">
+                  <option>9:16</option>
+                  <option>16:9</option>
+                  <option>1:1</option>
+                  <option>4:5</option>
+                </select>
+              </div>
+            </div>
+            <div class="btn-row" style="margin-top:8px;">
+              <button class="btn btn-secondary" style="flex:1;" id="refreshInsightBtn" onclick="handleInsightParse()">更新产品洞察</button>
+              <button class="btn btn-primary" style="flex:1;" id="enterScriptBtn" onclick="enterScriptGeneration()">进入剧本生成 →</button>
+            </div>
+          </div>
+        </div>
+        <div class="wf-line"></div>
+
+        <div class="wf-step">
+          <button class="wf-head" id="wh1" onclick="toggleStep(1)">
+            <span class="wf-dot fut" id="wd1">⎈</span>
+            <span class="wf-label fut" id="wl1">剧本生成</span>
+            <span class="wf-meta">Step 2</span>
+          </button>
+          <div class="wf-body" id="wb1">
+            <div class="body-note" id="directionNote"></div>
+            <div class="preview-list" id="directionList"></div>
+            <button class="btn btn-muted btn-full" style="margin-top:8px;">加载更多方向...</button>
+            <button class="btn btn-primary btn-full" style="margin-top:8px;" onclick="confirmDirectionAndAdvance()">确认方向 → 进入分镜绘制</button>
+          </div>
+        </div>
+        <div class="wf-line"></div>
+
+        <div class="wf-step">
+          <button class="wf-head" id="wh2" onclick="toggleStep(2)">
+            <span class="wf-dot fut" id="wd2">👤</span>
+            <span class="wf-label fut" id="wl2">角色生成</span>
+            <span class="wf-meta">Step 3</span>
+          </button>
+          <div class="wf-body" id="wb2">
+            <div class="body-note">先把人物设定图独立确认，减少一次决策的信息量。这里只处理角色节点，不混入场景和分镜图。</div>
+            <div class="preview-list" id="stepRoleList"></div>
+            <button class="btn btn-primary btn-full" id="stepRoleBatchBtn" style="margin-top:8px;" onclick="batchGenerate(['角色'])">批量生成全部未完成</button>
+            <button class="btn btn-success btn-full" style="margin-top:6px;" onclick="advanceToScene()">角色确认完成 → 进入场景生成</button>
+          </div>
+        </div>
+        <div class="wf-line"></div>
+
+        <div class="wf-step">
+          <button class="wf-head" id="wh3" onclick="toggleStep(3)">
+            <span class="wf-dot fut" id="wd3">🌆</span>
+            <span class="wf-label fut" id="wl3">场景生成</span>
+            <span class="wf-meta">Step 4</span>
+          </button>
+          <div class="wf-body" id="wb3">
+            <div class="body-note">场景生成单独成环节，先定空间氛围，再进入具体分镜图，避免人物和场景混在一起改。</div>
+            <div class="preview-list" id="stepSceneList"></div>
+            <button class="btn btn-primary btn-full" id="stepSceneBatchBtn" style="margin-top:8px;" onclick="batchGenerate(['场景'])">批量生成全部未完成</button>
+            <button class="btn btn-success btn-full" style="margin-top:6px;" onclick="advanceToStoryboard()">场景确认完成 → 进入分镜图生成</button>
+          </div>
+        </div>
+        <div class="wf-line"></div>
+
+        <div class="wf-step">
+          <button class="wf-head" id="wh4" onclick="toggleStep(4)">
+            <span class="wf-dot fut" id="wd4">🖼</span>
+            <span class="wf-label fut" id="wl4">分镜图生成</span>
+            <span class="wf-meta">Step 5</span>
+          </button>
+          <div class="wf-body" id="wb4">
+            <div class="body-note">分镜图只处理镜头级画面，把已经确认过的人物和场景作为输入，不再混改上游设定。</div>
+            <div class="preview-list" id="stepBoardList"></div>
+            <button class="btn btn-primary btn-full" id="stepBoardBatchBtn" style="margin-top:8px;" onclick="batchGenerate(['分镜图'])">批量生成全部未完成</button>
+            <button class="btn btn-success btn-full" style="margin-top:6px;" onclick="advanceToVideo()">分镜图确认完成 → 生成视频</button>
+          </div>
+        </div>
+        <div class="wf-line"></div>
+
+        <div class="wf-step">
+          <button class="wf-head" id="wh5" onclick="toggleStep(5)">
+            <span class="wf-dot fut" id="wd5">▶</span>
+            <span class="wf-label fut" id="wl5">视频生成</span>
+            <span class="wf-meta">Step 6</span>
+          </button>
+          <div class="wf-body" id="wb5">
+            <div class="body-note">视频节点区分文生视频与图生视频。若目标模型只支持文生视频，图片节点接入会失败并给出提示。</div>
+            <div class="preview-list" id="stepVideoList"></div>
+            <button class="btn btn-primary btn-full" id="stepVideoBatchBtn" style="margin-top:8px;" onclick="batchGenerate(['分镜视频'])">批量生成全部未完成</button>
+            <button class="btn btn-success btn-full" style="margin-top:6px;" onclick="advanceToEdit()">全部完成 → 进入剪辑</button>
+          </div>
+        </div>
+        <div class="wf-line"></div>
+
+        <div class="wf-step">
+          <button class="wf-head" id="wh6" onclick="toggleStep(6)">
+            <span class="wf-dot fut" id="wd6">◈</span>
+            <span class="wf-label fut" id="wl6">剪辑合成</span>
+            <span class="wf-meta">Step 7</span>
+          </button>
+          <div class="wf-body" id="wb6">
+            <div class="body-note" id="editEntryText">当前已有 0 个视频版本可以作为剪辑输入。</div>
+            <button class="btn btn-success btn-full" onclick="openEditorPage()">打开剪辑工作台 →</button>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <main class="right">
+      <div class="canvas" id="canvas">
+        <div class="canvas-inner">
+          <div class="canvas-scale" id="canvasScale">
+            <svg class="links-layer" id="linksLayer"></svg>
+
+            <div class="c-empty" id="cEmpty">
+              <div class="ce-i">✦</div>
+              <div class="ce-t">填写产品洞察并解析，开始生成流程节点</div>
+              <div class="ce-s">完成洞察后，右侧会逐步展开剧本、分镜、视频和自由节点画布。</div>
+            </div>
+
+            <section class="canvas-section" id="cs-insight">
+              <div class="section-head">
+                <div class="section-label">Insight · 产品洞察</div>
+                <div class="section-meta"><span class="section-pill" id="insightPill"></span></div>
+              </div>
+              <div class="node-row" id="insightNodeList"></div>
+            </section>
+
+            <section class="canvas-section" id="cs-script">
+              <div class="section-head">
+                <div class="section-label">Script · 剧情脚本</div>
+                <div class="section-meta"><span class="section-pill" id="scriptPill"></span></div>
+              </div>
+              <div class="node-row" id="scriptNodeList"></div>
+            </section>
+
+            <section class="canvas-section" id="cs-character">
+              <div class="section-head">
+                <div class="section-label">Image · 人物设定图</div>
+                <div class="section-meta"><span class="section-pill" id="characterPill"></span></div>
+              </div>
+              <div class="node-row" id="characterNodeList"></div>
+            </section>
+
+            <section class="canvas-section" id="cs-scene">
+              <div class="section-head">
+                <div class="section-label">Image · 场景设定图</div>
+                <div class="section-meta"><span class="section-pill" id="scenePill"></span></div>
+              </div>
+              <div class="node-row" id="sceneNodeList"></div>
+            </section>
+
+            <section class="canvas-section" id="cs-storyboard">
+              <div class="section-head">
+                <div class="section-label">Image · 分镜图</div>
+                <div class="section-meta"><span class="section-pill" id="storyboardPill"></span></div>
+              </div>
+              <div class="node-row" id="storyboardNodeList"></div>
+            </section>
+
+            <section class="canvas-section" id="cs-video">
+              <div class="section-head">
+                <div class="section-label">Video · 分镜视频</div>
+                <div class="section-meta"><span class="section-pill" id="videoPill"></span></div>
+              </div>
+              <div class="node-row" id="videoNodeList"></div>
+            </section>
+
+            <section class="canvas-section" id="cs-custom">
+              <div class="section-head">
+                <div class="section-label">Custom · 自定义功能节点</div>
+                <div class="section-meta"><span class="section-pill" id="customPill"></span></div>
+              </div>
+              <div class="node-row" id="customNodeList"></div>
+            </section>
+          </div>
+        </div>
+      </div>
+
+      <div class="czoom">
+        <button onclick="adjustZoom(-0.08)">−</button>
+        <button class="czoom-value" id="zoomLabel" onclick="resetViewport()">62%</button>
+        <button onclick="adjustZoom(0.08)">＋</button>
+      </div>
+
+      <div class="add-menu" id="addMenu">
+        <div class="add-menu-title" id="addMenuTitle">创建自定义功能节点</div>
+        <button class="add-menu-item" onclick="addFreeNode('text')"><span class="ami-icon">📝</span>添加文本节点</button>
+        <button class="add-menu-item" onclick="addFreeNode('image')"><span class="ami-icon">🖼</span>添加图片节点</button>
+        <button class="add-menu-item" onclick="addFreeNode('video')"><span class="ami-icon">🎬</span>添加视频节点</button>
+        <button class="add-menu-item" onclick="addFreeNode('asset')"><span class="ami-icon">⬆</span>添加资产节点</button>
+      </div>
+
+      <div class="node-editor" id="nodeEditor">
+        <div class="ne-header">
+          <div class="ne-title-wrap">
+            <span class="ne-type" id="neType"></span>
+            <span class="ne-title" id="neTitle"></span>
+          </div>
+          <button class="ne-close" onclick="closeNodeEditor()">✕</button>
+        </div>
+        <div class="ne-body" id="neBody"></div>
+      </div>
+
+      <div class="reader-overlay" id="readerOverlay">
+        <div class="reader-shell">
+          <div class="reader-header">
+            <div>
+              <div class="reader-kicker">Immersive Script Reader</div>
+              <div class="reader-title" id="readerTitle"></div>
+            </div>
+            <button class="btn btn-ghost" onclick="closeReader()">关闭阅读</button>
+          </div>
+          <div class="reader-intro" id="readerIntro"></div>
+          <div class="reader-scenes" id="readerScenes"></div>
+        </div>
+      </div>
+
+      <div class="edit-overlay" id="editPage">
+        <div class="edit-shell">
+          <div class="edit-mark">◈</div>
+          <div class="edit-title">剪辑工作台</div>
+          <div class="edit-copy">这里目前还是演示态入口，但已经和前面的视频流程打通。下一版适合接多轨时间线、字幕模板、BGM 轨和品牌资产槽。</div>
+          <button class="btn btn-ghost" onclick="closeEditorPage()">← 返回画布</button>
+        </div>
+      </div>
+    </main>
+  </div>
+</section>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const STEP_ICONS = ['✦','⎈','👤','🌆','🖼','▶','◈'];
+const STEP_STATUS = ['Insight','Script','Characters','Scenes','Storyboard','Video','Editing'];
+const STEP_SECTION_KEYS = {
+  0:['insight'],
+  1:['insight','script','custom'],
+  2:['insight','script','character','custom'],
+  3:['insight','script','character','scene','custom'],
+  4:['insight','script','character','scene','storyboard','custom'],
+  5:['insight','script','character','scene','storyboard','video','custom'],
+  6:['insight','script','character','scene','storyboard','video','custom']
+};
+
+const KIND_META = {
+  text:{label:'文本节点', icon:'📝', className:'kind-text', editorClass:'kind-text', cost:1},
+  image:{label:'图片节点', icon:'🖼', className:'kind-image', editorClass:'kind-image', cost:3},
+  video:{label:'视频节点', icon:'🎬', className:'kind-video', editorClass:'kind-video', cost:6},
+  asset:{label:'资产节点', icon:'⬆', className:'kind-asset', editorClass:'kind-asset', cost:0}
+};
+
+const TAG_CLASS = {
+  '洞察':'tag-insight',
+  '剧情':'tag-script',
+  '角色':'tag-character',
+  '场景':'tag-scene',
+  '分镜图':'tag-storyboard',
+  '分镜视频':'tag-video',
+  '自由':'tag-custom',
+  '资产':'tag-custom'
+};
+
+const MODEL_OPTIONS = {
+  text:['GVLM 3.1','GPT-4.1 Mini','Claude Sonnet'],
+  image:['Nano Banana 2','Flux 1.1 Pro','Midjourney v7'],
+  video:['Wan 2.7','Kling 2.1','Runway Gen-4'],
+  asset:['图片资产','视频资产']
+};
+
+const SIZE_OPTIONS = ['9:16','16:9','1:1','4:5'];
+const DURATION_OPTIONS = ['3s','5s','8s'];
+const VIDEO_MODE_OPTIONS = ['text-to-video','image-to-video'];
+
+const ASSET_LIBRARY = {
+  image:{
+    role:[
+      {name:'Sarah', badge:'角色', copy:'适合双人互动、带情绪转场的口播镜头。', foot:'最近用于 Summer Campaign 2026'},
+      {name:'Coach Mike', badge:'角色', copy:'适合教练、陪伴式建议和前后反差结构。', foot:'最近用于 Trainer Refresh'}
+    ],
+    scene:[
+      {name:'Urban Loft', badge:'场景', copy:'高层城市公寓，适合产品痛点前置和夜晚情绪铺垫。', foot:'最近用于 Evening Recovery'},
+      {name:'Training Room', badge:'场景', copy:'训练空间，适合动作镜头和近景产品交互。', foot:'最近用于 Fitness Sprint'}
+    ],
+    storyboard:[
+      {name:'Shot Pack A', badge:'分镜图', copy:'包含开场问题、产品展示和转机收尾三个关键画面。', foot:'最近用于 Daily Relief'},
+      {name:'Shot Pack B', badge:'分镜图', copy:'偏强节奏转化广告，适合 15 秒竖版投放。', foot:'最近用于 Trainer Refresh'}
+    ]
+  },
+  video:{
+    shot:[
+      {name:'Sequence Cut 01', badge:'分镜视频', copy:'双镜头对切，适合痛点到方案的强过渡。', foot:'最近用于 SleepGlow Launch'},
+      {name:'Sequence Cut 02', badge:'分镜视频', copy:'中景到特写推进，适合人物动作带出产品。', foot:'最近用于 Summer Campaign 2026'}
+    ]
+  }
+};
+
+const PRESET_LIBRARY = [
+  {
+    id:'summer-campaign',
+    name:'Summer Campaign 2026',
+    badge:'进行中',
+    desc:'围绕睡眠改善产品做剧情广告，正在推进到视频阶段。',
+    updatedAt:'最近打开于今天 10:45',
+    visualTitle:'Sarah',
+    visualSub:'Lead actor',
+    insight:{
+      productUrl:'https://shop.example.com/sleepglow',
+      concept:'通过一个晚上辗转反侧的用户，过渡到产品提供的安心睡眠方案。',
+      language:'英语',
+      size:'9:16',
+      productName:'SleepGlow',
+      painPoint:'工作压力大、入睡慢、第二天状态不稳定。',
+      solution:'通过声音引导、呼吸节奏和睡前程序帮助用户快速进入睡眠。'
+    },
+    directionIndex:0,
+    step:5
+  },
+  {
+    id:'trainer-refresh',
+    name:'Trainer Refresh',
+    badge:'脚本待确认',
+    desc:'一个健身恢复工具的剧情方向筛选项目，已经完成产品洞察。',
+    updatedAt:'最近打开于昨天 18:20',
+    visualTitle:'Coach Mike',
+    visualSub:'Support role',
+    insight:{
+      productUrl:'https://shop.example.com/recoverfit',
+      concept:'从训练后疲劳恢复切入，让角色在同伴鼓励下尝试产品。',
+      language:'英语',
+      size:'16:9',
+      productName:'RecoverFit',
+      painPoint:'训练后恢复慢、身体紧绷、第二天状态下滑。',
+      solution:'通过分阶段拉伸指导和恢复计划，让用户更快回到稳定状态。'
+    },
+    directionIndex:1,
+    step:1
+  },
+  {
+    id:'daily-relief',
+    name:'Daily Relief',
+    badge:'分镜迭代中',
+    desc:'减压产品的温情广告版本，已经进入人物与场景拆分阶段。',
+    updatedAt:'最近打开于昨天 09:14',
+    visualTitle:'Mila',
+    visualSub:'Main actor',
+    insight:{
+      productUrl:'https://shop.example.com/calmloop',
+      concept:'聚焦下班后被情绪耗尽的用户，用真实日常把产品方案讲清楚。',
+      language:'中文',
+      size:'4:5',
+      productName:'CalmLoop',
+      painPoint:'下班后脑内停不下来，难以快速恢复情绪稳定。',
+      solution:'通过短时声音陪伴和呼吸练习，帮助用户迅速从紧绷状态回落。'
+    },
+    directionIndex:2,
+    step:4
+  }
+];
+
+function clone(value){
+  return JSON.parse(JSON.stringify(value));
+}
+
+function escapeHtml(value){
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function ellipsis(value, length = 88){
+  const text = String(value || '');
+  return text.length > length ? `${text.slice(0, length)}...` : text;
+}
+
+function dataUriSvg(title, subtitle, accentA, accentB){
+  const safeTitle = escapeHtml(title);
+  const safeSubtitle = escapeHtml(subtitle);
+  const svg = `
+    <svg xmlns="http://www.w3.org/2000/svg" width="480" height="320" viewBox="0 0 480 320">
+      <defs>
+        <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="${accentA}"/>
+          <stop offset="100%" stop-color="${accentB}"/>
+        </linearGradient>
+      </defs>
+      <rect width="480" height="320" rx="28" fill="#121827"/>
+      <circle cx="110" cy="110" r="92" fill="${accentA}" opacity=".24"/>
+      <circle cx="356" cy="96" r="114" fill="${accentB}" opacity=".16"/>
+      <circle cx="330" cy="242" r="80" fill="#ffffff" opacity=".05"/>
+      <rect x="28" y="30" width="150" height="34" rx="17" fill="#ffffff" opacity=".09"/>
+      <text x="42" y="54" fill="#ffffff" font-size="22" font-weight="700" font-family="Arial, sans-serif">${safeTitle}</text>
+      <text x="42" y="280" fill="#dfe5ef" font-size="16" font-family="Arial, sans-serif">${safeSubtitle}</text>
+    </svg>
+  `;
+  return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
+}
+
+function makeVersionThumb(node, versionNumber){
+  const accentA = node.kind === 'image' ? '#f1c56a' : node.kind === 'video' ? '#79e9b0' : node.kind === 'asset' ? '#f09ea2' : '#84b9ff';
+  const accentB = node.kind === 'image' ? '#c98938' : node.kind === 'video' ? '#3fc792' : node.kind === 'asset' ? '#d76d84' : '#5b83ea';
+  return dataUriSvg(node.label, `v${versionNumber} · ${node.processTag || KIND_META[node.kind].label}`, accentA, accentB);
+}
+
+function createBaseNode(config){
+  return {
+    id:config.id,
+    kind:config.kind,
+    flowRole:config.flowRole || 'workflow',
+    processTag:config.processTag || '自由',
+    section:config.section || 'custom',
+    label:config.label,
+    subtitle:config.subtitle || '',
+    prompt:config.prompt || '',
+    model:config.model || '',
+    size:config.size || '9:16',
+    duration:config.duration || '',
+    videoMode:config.videoMode || 'text-to-video',
+    assetType:config.assetType || '',
+    content:clone(config.content || {}),
+    versions:clone(config.versions || []),
+    primaryVersion:config.primaryVersion || 0,
+    revision:config.revision || (config.versions && config.versions.length ? config.versions.length : 1),
+    status:config.status || (config.versions && config.versions.length ? 'done' : 'idle'),
+    inputVersionMap:clone(config.inputVersionMap || {}),
+    x:config.x || 0,
+    y:config.y || 0
+  };
+}
+
+function createEdge(source, target, sourceHandle, targetHandle, reason = ''){
+  return {
+    id:`edge-${source}-${sourceHandle}-${target}-${targetHandle}`,
+    source,
+    target,
+    sourceHandle,
+    targetHandle,
+    validity:'valid',
+    reason
+  };
+}
+
+function buildDirectionOptions(productName){
+  const name = productName || '该产品';
+  return [
+    {
+      label:'方向 A',
+      title:'先痛点，后转机',
+      subtitle:'真实生活切口，适合讲清价值点',
+      summary:`围绕 ${name} 的核心问题，先让用户进入真实痛点，再用一个明确的解决时刻完成转场。`,
+      stats:{boards:3, roles:2, scenes:2, duration:'30s'},
+      intro:`脚本会先让观众感受到问题，再用 ${name} 的方案自然接入，适合新产品首次讲述。`,
+      scenes:[
+        {title:'SCENE 1 — 被问题打断', desc:'主角在真实生活场景里被当前问题打断，状态明显下滑。', meta:'情绪压迫 / 开门见山 / 痛点前置'},
+        {title:'SCENE 2 — 看到方案', desc:'另一位角色或界面提醒出现，主角第一次明确看到解决路径。', meta:'关系推动 / 解决方案出现 / 画面变亮'},
+        {title:'SCENE 3 — 状态转正', desc:`主角完成体验，镜头落在 ${name} 带来的结果和心态变化上。`, meta:'结果展示 / 情绪释放 / 品牌收尾'}
+      ],
+      characters:[
+        {label:'Sarah', subtitle:'Lead actor · 情绪变化明显', prompt:'Confident but tired young adult, expressive face, lifestyle ad protagonist.'},
+        {label:'Coach Mike', subtitle:'Support role · 推动转机', prompt:'Warm coach/helper role, stable demeanor, gives clear suggestion.'}
+      ],
+      scenesPack:[
+        {label:'Urban Loft', subtitle:'夜晚客厅 · 低饱和', prompt:'Modern city apartment, late evening, quiet but slightly tense.'},
+        {label:'Morning Studio', subtitle:'训练角落 · 透进自然光', prompt:'Compact studio corner with morning daylight and recovery vibe.'}
+      ],
+      boards:[
+        {label:'分镜 1 · 问题打断', subtitle:'Sarah · Urban Loft', prompt:`Wide-to-medium shot showing how ${name} solves a concrete user interruption.`, roleRefs:[0], sceneRefs:[0]},
+        {label:'分镜 2 · 方案出现', subtitle:'Sarah · Coach Mike · Morning Studio', prompt:`Mid shot, helper role introduces ${name} with calm confidence.`, roleRefs:[0,1], sceneRefs:[1]},
+        {label:'分镜 3 · 结果确认', subtitle:'Sarah · Morning Studio', prompt:`Close-up emotional payoff after using ${name}, subtle brand system visible.`, roleRefs:[0], sceneRefs:[1]}
+      ],
+      videos:[
+        {label:'镜头 1 · 5s', subtitle:'文生视频', prompt:`Open on the user's frustration before ${name} appears, cinematic push in.`, duration:'5s', videoMode:'text-to-video', boardRefs:[0]},
+        {label:'镜头 2 · 5s', subtitle:'图生视频', prompt:`Use storyboard as reference and animate the emotional payoff for ${name}.`, duration:'5s', videoMode:'image-to-video', boardRefs:[2]}
+      ]
+    },
+    {
+      label:'方向 B',
+      title:'更快节奏的效率版',
+      subtitle:'镜头碎、推进快，适合短秒数转化',
+      summary:`突出 ${name} 的效率优势，把“原本很麻烦”变成“立刻解决”，适合 15 秒投放。`,
+      stats:{boards:4, roles:2, scenes:2, duration:'15s'},
+      intro:`这一版会把镜头节奏压得更快，让 ${name} 作为解决效率问题的关键动作进入。`,
+      scenes:[
+        {title:'SCENE 1 — 时间不够', desc:'主角被倒计时压迫，动作更快、镜头更碎。', meta:'快切 / 紧张 / 限时感'},
+        {title:'SCENE 2 — 一步解决', desc:`${name} 出现后，流程极简，镜头迅速验证结果。`, meta:'效率感 / UI 驱动 / 快速验证'},
+        {title:'SCENE 3 — 轻松收尾', desc:'主角状态明显回稳，品牌收尾只停一秒。', meta:'松弛 / 高效 / 短收尾'}
+      ],
+      characters:[
+        {label:'Mila', subtitle:'Main actor · 节奏更急', prompt:'Fast-moving protagonist, sharp expressions, conversion ad energy.'},
+        {label:'Jay', subtitle:'Side role · 一句话点醒', prompt:'Street-smart helper, light smile, quick reaction.'}
+      ],
+      scenesPack:[
+        {label:'Transit Gate', subtitle:'通勤入口 · 时间压力', prompt:'Transit gate with directional movement and urgency.'},
+        {label:'Phone Close-up', subtitle:'UI 特写场', prompt:'Stylized close-up environment built for product interface.'}
+      ],
+      boards:[
+        {label:'分镜 1 · 快速建立问题', subtitle:'Mila · Transit Gate', prompt:`Fast handheld setup showing the urgency that ${name} will solve.`, roleRefs:[0], sceneRefs:[0]},
+        {label:'分镜 2 · 看到提示', subtitle:'Mila · Jay', prompt:'Quick over-the-shoulder reveal, suggestion lands in one beat.', roleRefs:[0,1], sceneRefs:[0]},
+        {label:'分镜 3 · 产品介入', subtitle:'Mila · Phone Close-up', prompt:`Clean close-up of the key action that makes ${name} feel instant.`, roleRefs:[0], sceneRefs:[1]},
+        {label:'分镜 4 · 结果闭环', subtitle:'Mila · Transit Gate', prompt:'Final relief shot, one-line payoff and brand mnemonic.', roleRefs:[0], sceneRefs:[0]}
+      ],
+      videos:[
+        {label:'镜头 1 · 3s', subtitle:'文生视频', prompt:'Quick opening beat showing transit stress and urgency.', duration:'3s', videoMode:'text-to-video', boardRefs:[0]},
+        {label:'镜头 2 · 4s', subtitle:'图生视频', prompt:'Animate the product interaction using storyboard reference.', duration:'4s', videoMode:'image-to-video', boardRefs:[2]},
+        {label:'镜头 3 · 3s', subtitle:'文生视频', prompt:'Short end-card payoff with immediate relief.', duration:'3s', videoMode:'text-to-video', boardRefs:[3]}
+      ]
+    },
+    {
+      label:'方向 C',
+      title:'温情陪伴版',
+      subtitle:'更生活化，更适合关系和情绪表达',
+      summary:`把 ${name} 放进一个更柔和的日常场景里，强调“被理解”和“被照顾”的感受。`,
+      stats:{boards:3, roles:3, scenes:2, duration:'30s'},
+      intro:`这一版更强调陪伴关系，会让 ${name} 看起来不是工具，而是一个把状态拉回来的方案。`,
+      scenes:[
+        {title:'SCENE 1 — 日常消耗', desc:'主角在熟悉空间里被情绪或状态拖住，画面更静。', meta:'低刺激 / 真实 / 温情前置'},
+        {title:'SCENE 2 — 方案被理解', desc:`不是直接卖点，而是通过体验让 ${name} 显得贴近用户。`, meta:'理解感 / 亲密 / 温和转机'},
+        {title:'SCENE 3 — 被照顾的结果', desc:'落在陪伴感和生活节奏恢复，而不是纯功能展示。', meta:'余温 / 关系 / 轻收尾'}
+      ],
+      characters:[
+        {label:'Nina', subtitle:'Main actor · 细节表演', prompt:'Relatable protagonist, soft expression changes, intimate camera presence.'},
+        {label:'Luca', subtitle:'Partner role · 陪伴感', prompt:'Warm supportive role, gentle movement and eye contact.'},
+        {label:'Store Clerk', subtitle:'背景辅助', prompt:'Friendly secondary background role, lightweight presence.'}
+      ],
+      scenesPack:[
+        {label:'Quiet Kitchen', subtitle:'下班后厨房', prompt:'Quiet kitchen, warm household lighting, intimate details.'},
+        {label:'Neighborhood Store', subtitle:'街角小店', prompt:'Neighborhood store with natural daylight and familiar textures.'}
+      ],
+      boards:[
+        {label:'分镜 1 · 日常耗尽', subtitle:'Nina · Quiet Kitchen', prompt:`Gentle opening shot that captures the emotional drain before ${name}.`, roleRefs:[0], sceneRefs:[0]},
+        {label:'分镜 2 · 陪伴式引导', subtitle:'Nina · Luca', prompt:`Partner gently introduces ${name} inside a familiar daily routine.`, roleRefs:[0,1], sceneRefs:[0]},
+        {label:'分镜 3 · 生活恢复', subtitle:'Nina · Neighborhood Store', prompt:`Warm payoff shot after ${name} helps the user settle back into rhythm.`, roleRefs:[0,2], sceneRefs:[1]}
+      ],
+      videos:[
+        {label:'镜头 1 · 4s', subtitle:'图生视频', prompt:'Animate the quiet opening from storyboard reference.', duration:'4s', videoMode:'image-to-video', boardRefs:[0]},
+        {label:'镜头 2 · 5s', subtitle:'文生视频', prompt:'Create a soft emotional payoff with natural movement.', duration:'5s', videoMode:'text-to-video', boardRefs:[2]}
+      ]
+    }
+  ];
+}
+
+function createBlankProject(options = {}){
+  const productName = options.productName || '';
+  return {
+    id:options.id || `project-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+    name:options.name || '新项目',
+    badge:options.badge || '空白项目',
+    desc:options.desc || '从产品洞察开始，逐步搭出剧情、分镜和视频节点。',
+    updatedAt:options.updatedAt || '刚刚创建',
+    visualTitle:options.visualTitle || 'New',
+    visualSub:options.visualSub || 'Start here',
+    currentStep:0,
+    maxStep:0,
+    selectedDirection:0,
+    insightDraft:{
+      productUrl:options.insight?.productUrl || '',
+      concept:options.insight?.concept || '',
+      language:options.insight?.language || '英语',
+      size:options.insight?.size || '9:16',
+      productName:options.insight?.productName || productName,
+      painPoint:options.insight?.painPoint || '',
+      solution:options.insight?.solution || ''
+    },
+    directionOptions:buildDirectionOptions(productName),
+    nodes:[],
+    edges:[]
+  };
+}
+
+function buildProjectFromPreset(preset){
+  const project = createBlankProject(preset);
+  project.badge = preset.badge;
+  project.updatedAt = preset.updatedAt;
+  project.visualTitle = preset.visualTitle;
+  project.visualSub = preset.visualSub;
+  ensureInsightNode(project);
+  project.selectedDirection = preset.directionIndex || 0;
+  project.directionOptions = buildDirectionOptions(project.insightDraft.productName || '');
+  if(preset.step >= 1){
+    project.maxStep = 1;
+    project.currentStep = 1;
+    ensureScriptNode(project);
+  }
+  if(preset.step >= 2){
+    project.maxStep = 2;
+    project.currentStep = 2;
+    rebuildWorkflowFromDirection(project);
+    seedStoryboardVersions(project);
+  }
+  if(preset.step >= 3){
+    project.maxStep = 3;
+    project.currentStep = 3;
+  }
+  if(preset.step >= 4){
+    project.maxStep = 4;
+    project.currentStep = 4;
+  }
+  if(preset.step >= 5){
+    project.maxStep = 5;
+    project.currentStep = 5;
+    seedVideoVersions(project);
+  }
+  if(preset.step >= 6){
+    project.maxStep = 6;
+    project.currentStep = 6;
+  }
+  return project;
+}
+
+function seedStoryboardVersions(project){
+  getNodesBySection(project, 'character').forEach((node, index) => {
+    if(!node.versions.length){
+      generateNodeVersion(project, node.id, {silent:true});
+      if(index === 0){
+        generateNodeVersion(project, node.id, {silent:true});
+      }
+    }
+  });
+  getNodesBySection(project, 'scene').forEach((node, index) => {
+    if(index === 0 && !node.versions.length){
+      generateNodeVersion(project, node.id, {silent:true});
+    }
+  });
+  getNodesBySection(project, 'storyboard').forEach((node, index) => {
+    if(index === 0){
+      generateNodeVersion(project, node.id, {silent:true});
+    }
+  });
+}
+
+function seedVideoVersions(project){
+  getNodesBySection(project, 'video').forEach((node, index) => {
+    if(index === 0){
+      generateNodeVersion(project, node.id, {silent:true});
+    }
+  });
+}
+
+const state = {
+  currentView:'home',
+  homeTab:'projects',
+  assetPrimaryTab:'image',
+  assetSecondaryTab:'role',
+  activeProjectId:null,
+  recentProjectId:PRESET_LIBRARY[0].id,
+  projects:PRESET_LIBRARY.map(buildProjectFromPreset),
+  activeNodeId:null,
+  nodeSequence:1,
+  zoom:0.62,
+  addMenuPreferredKind:'image',
+  addMenuContext:{sourceNodeId:null, sourceHandle:null},
+  connectionDraft:{
+    active:false,
+    nodeId:null,
+    handle:null,
+    startX:0,
+    startY:0,
+    endX:0,
+    endY:0,
+    hoverTargetId:null
+  },
+  handleGesture:null,
+  dragSession:null,
+  dragClickSuppressUntil:0,
+  fullscreenReader:{open:false,nodeId:null,mode:'reading'}
+};
+
+let toastTimer = null;
+let drawLinksFrame = null;
+
+function currentProject(){
+  return state.projects.find((item) => item.id === state.activeProjectId) || null;
+}
+
+function getProject(projectId){
+  return state.projects.find((item) => item.id === projectId) || null;
+}
+
+function getNode(project, nodeId){
+  return project?.nodes.find((node) => node.id === nodeId) || null;
+}
+
+function getIncomingEdges(project, nodeId){
+  return project.edges.filter((edge) => edge.target === nodeId);
+}
+
+function getOutgoingEdges(project, nodeId){
+  return project.edges.filter((edge) => edge.source === nodeId);
+}
+
+function getIncomingRefIds(project, nodeId){
+  return getIncomingEdges(project, nodeId).map((edge) => edge.source);
+}
+
+function uniqueArray(values){
+  return Array.from(new Set(values.filter(Boolean)));
+}
+
+function getNodesBySection(project, section){
+  return project.nodes.filter((node) => node.section === section);
+}
+
+function syncNodeInputVersionMap(project, nodeId){
+  const node = getNode(project, nodeId);
+  if(!node) return;
+  node.inputVersionMap = Object.fromEntries(
+    getIncomingRefIds(project, nodeId).map((refId) => [refId, getNodeVersionNumber(project, refId)])
+  );
+}
+
+function getCustomNodes(project){
+  return project.nodes.filter((node) => node.flowRole === 'custom');
+}
+
+function isWorkflowNode(node){
+  return node?.flowRole === 'workflow';
+}
+
+function getNodeVersionNumber(project, nodeId){
+  const node = getNode(project, nodeId);
+  if(!node) return 0;
+  if((node.kind === 'image' || node.kind === 'video') && node.versions.length){
+    return node.primaryVersion + 1;
+  }
+  return node.revision || 1;
+}
+
+function bumpNodeRevision(node){
+  node.revision = (node.revision || 1) + 1;
+}
+
+function ensureInsightNode(project){
+  let node = getNode(project, 'wf-insight');
+  if(!node){
+    node = createBaseNode({
+      id:'wf-insight',
+      kind:'text',
+      flowRole:'workflow',
+      processTag:'洞察',
+      section:'insight',
+      label:'产品洞察',
+      subtitle:'',
+      content:{fields:{}},
+      model:'GVLM 3.1',
+      revision:1
+    });
+    project.nodes.push(node);
+  }
+  node.content.fields = {
+    productUrl:project.insightDraft.productUrl || '',
+    concept:project.insightDraft.concept || '',
+    language:project.insightDraft.language || '',
+    size:project.insightDraft.size || '',
+    productName:project.insightDraft.productName || '',
+    painPoint:project.insightDraft.painPoint || '',
+    solution:project.insightDraft.solution || ''
+  };
+  if(project.insightDraft.productName){
+    project.name = project.name === '新项目' ? `${project.insightDraft.productName} · 新项目` : project.name;
+  }
+  return node;
+}
+
+function buildScriptContent(project){
+  const direction = project.directionOptions[project.selectedDirection];
+  return {
+    summary:direction.intro,
+    scenes:clone(direction.scenes),
+    title:`${direction.title} · ${project.insightDraft.productName || '剧情脚本'}`,
+    intro:`围绕 ${project.insightDraft.productName || '产品'} 的广告剧情草案，点击节点后可进入沉浸阅读。`
+  };
+}
+
+function ensureScriptNode(project){
+  let node = getNode(project, 'wf-script');
+  if(!node){
+    node = createBaseNode({
+      id:'wf-script',
+      kind:'text',
+      flowRole:'workflow',
+      processTag:'剧情',
+      section:'script',
+      label:'剧情脚本',
+      subtitle:'点击进入全屏沉浸阅读',
+      content:{summary:'', scenes:[], title:'', intro:''},
+      model:'GVLM 3.1',
+      revision:1
+    });
+    project.nodes.push(node);
+  }
+  node.content = buildScriptContent(project);
+  node.label = node.content.title;
+  node.subtitle = '点击进入全屏沉浸阅读';
+  if(!project.edges.find((edge) => edge.id === 'edge-wf-insight-bottom-wf-script-top')){
+    project.edges.push(createEdge('wf-insight', 'wf-script', 'bottom', 'top'));
+  }
+  syncNodeInputVersionMap(project, node.id);
+  return node;
+}
+
+function removeWorkflowNodes(project, keepIds = ['wf-insight']){
+  const keep = new Set([...keepIds, ...getCustomNodes(project).map((node) => node.id)]);
+  project.nodes = project.nodes.filter((node) => keep.has(node.id));
+  project.edges = project.edges.filter((edge) => keep.has(edge.source) && keep.has(edge.target));
+}
+
+function rebuildWorkflowFromDirection(project){
+  removeWorkflowNodes(project, ['wf-insight']);
+  ensureScriptNode(project);
+  const direction = project.directionOptions[project.selectedDirection];
+  const roleIds = [];
+  const sceneIds = [];
+  const boardIds = [];
+
+  direction.characters.forEach((item, index) => {
+    const node = createBaseNode({
+      id:`wf-character-${index + 1}`,
+      kind:'image',
+      flowRole:'workflow',
+      processTag:'角色',
+      section:'character',
+      label:item.label,
+      subtitle:item.subtitle,
+      prompt:item.prompt,
+      model:'Nano Banana 2',
+      size:project.insightDraft.size || '9:16'
+    });
+    project.nodes.push(node);
+    project.edges.push(createEdge('wf-script', node.id, 'bottom', 'top'));
+    roleIds.push(node.id);
+  });
+
+  direction.scenesPack.forEach((item, index) => {
+    const node = createBaseNode({
+      id:`wf-scene-${index + 1}`,
+      kind:'image',
+      flowRole:'workflow',
+      processTag:'场景',
+      section:'scene',
+      label:item.label,
+      subtitle:item.subtitle,
+      prompt:item.prompt,
+      model:'Nano Banana 2',
+      size:project.insightDraft.size || '9:16'
+    });
+    project.nodes.push(node);
+    project.edges.push(createEdge('wf-script', node.id, 'bottom', 'top'));
+    sceneIds.push(node.id);
+  });
+
+  direction.boards.forEach((item, index) => {
+    const node = createBaseNode({
+      id:`wf-board-${index + 1}`,
+      kind:'image',
+      flowRole:'workflow',
+      processTag:'分镜图',
+      section:'storyboard',
+      label:item.label,
+      subtitle:item.subtitle,
+      prompt:item.prompt,
+      model:'Flux 1.1 Pro',
+      size:project.insightDraft.size || '9:16'
+    });
+    project.nodes.push(node);
+    item.roleRefs.forEach((roleIndex) => {
+      if(roleIds[roleIndex]){
+        project.edges.push(createEdge(roleIds[roleIndex], node.id, 'bottom', 'top'));
+      }
+    });
+    item.sceneRefs.forEach((sceneIndex) => {
+      if(sceneIds[sceneIndex]){
+        project.edges.push(createEdge(sceneIds[sceneIndex], node.id, 'bottom', 'top'));
+      }
+    });
+    boardIds.push(node.id);
+  });
+
+  direction.videos.forEach((item, index) => {
+    const node = createBaseNode({
+      id:`wf-video-${index + 1}`,
+      kind:'video',
+      flowRole:'workflow',
+      processTag:'分镜视频',
+      section:'video',
+      label:item.label,
+      subtitle:item.subtitle,
+      prompt:item.prompt,
+      model:'Wan 2.7',
+      size:project.insightDraft.size || '9:16',
+      duration:item.duration,
+      videoMode:item.videoMode
+    });
+    project.nodes.push(node);
+    item.boardRefs.forEach((boardIndex) => {
+      if(boardIds[boardIndex]){
+        project.edges.push(createEdge(boardIds[boardIndex], node.id, 'bottom', 'top'));
+      }
+    });
+  });
+  project.nodes.filter((node) => node.flowRole === 'workflow').forEach((node) => syncNodeInputVersionMap(project, node.id));
+}
+
+function getInsightFieldMap(){
+  return {
+    insightProductUrl:'productUrl',
+    insightConcept:'concept',
+    insightLanguage:'language',
+    insightSize:'size'
+  };
+}
+
+function refreshDirectionOptions(project){
+  project.directionOptions = buildDirectionOptions(project.insightDraft.productName || '');
+  if(project.selectedDirection >= project.directionOptions.length){
+    project.selectedDirection = 0;
+  }
+}
+
+function getInsightMissingFields(project){
+  const node = getNode(project, 'wf-insight');
+  if(!node){
+    return ['产品链接','语言','尺寸','产品名称','用户痛点','产品方案'];
+  }
+  const fields = node.content.fields || {};
+  return [
+    ['productUrl','产品链接'],
+    ['language','语言'],
+    ['size','尺寸'],
+    ['productName','产品名称'],
+    ['painPoint','用户痛点'],
+    ['solution','产品方案']
+  ].filter(([key]) => !String(fields[key] || '').trim()).map(([, label]) => label);
+}
+
+function isInsightComplete(project){
+  return !!getNode(project, 'wf-insight') && getInsightMissingFields(project).length === 0;
+}
+
+function updateProjectCardMeta(project){
+  project.updatedAt = '刚刚更新';
+  if(project.insightDraft.productName){
+    project.visualTitle = project.insightDraft.productName;
+    project.desc = `${project.insightDraft.productName} 的广告素材工作台，当前聚焦 ${project.insightDraft.painPoint || '产品洞察'}。`;
+  }
+}
+
+function deriveProductFields(url, concept){
+  let name = '';
+  try{
+    const hostname = new URL(url).hostname.replace(/^www\./,'');
+    const raw = hostname.split('.')[0].replace(/[-_]/g, ' ');
+    name = raw.replace(/\b\w/g, (char) => char.toUpperCase());
+  }catch(error){
+    const raw = url.split('/').filter(Boolean).pop() || 'New Product';
+    name = raw.replace(/[-_]/g, ' ').replace(/\b\w/g, (char) => char.toUpperCase());
+  }
+  const conceptText = concept || '缓解用户当前问题';
+  return {
+    productName:name || 'New Product',
+    painPoint:`用户当前最核心的问题是：${ellipsis(conceptText, 44)}，但现有方案不够直接、反馈也不稳定。`,
+    solution:`通过更直观、更低门槛的产品体验，把“理解问题”直接转成“马上可执行的方案”。`
+  };
+}
+
+function openProject(projectId){
+  const project = getProject(projectId);
+  if(!project) return;
+  state.activeProjectId = projectId;
+  state.recentProjectId = projectId;
+  state.currentView = 'workspace';
+  state.activeNodeId = null;
+  state.fullscreenReader.open = false;
+  closeAddMenu();
+  closeNodeEditor();
+  renderAll();
+}
+
+function startNewProject(){
+  const project = createBlankProject({
+    name:`新项目 ${state.projects.filter((item) => item.name.startsWith('新项目')).length + 1}`,
+    badge:'草稿',
+    updatedAt:'刚刚创建',
+    visualTitle:'New',
+    visualSub:'Blank project'
+  });
+  state.projects.unshift(project);
+  openProject(project.id);
+}
+
+function openRecentProject(){
+  if(state.recentProjectId){
+    openProject(state.recentProjectId);
+    return;
+  }
+  startNewProject();
+}
+
+function goHome(){
+  state.currentView = 'home';
+  state.activeNodeId = null;
+  state.fullscreenReader.open = false;
+  closeAddMenu();
+  closeNodeEditor();
+  renderAll();
+}
+
+function setHomeTab(tab){
+  state.homeTab = tab;
+  renderHome();
+}
+
+function setAssetPrimary(tab){
+  state.assetPrimaryTab = tab;
+  state.assetSecondaryTab = tab === 'image' ? 'role' : 'shot';
+  renderHome();
+}
+
+function setAssetSecondary(tab){
+  state.assetSecondaryTab = tab;
+  renderHome();
+}
+
+function renderProjectCard(project){
+  return `
+    <button class="project-card" onclick="openProject('${project.id}')">
+      <div class="project-visual">
+        <div class="project-mini title">${escapeHtml(project.visualTitle || project.name.slice(0, 8))}</div>
+        <div class="project-mini sub">${escapeHtml(project.visualSub || project.badge)}</div>
+      </div>
+      <div class="project-meta">
+        <div class="project-top">
+          <div class="project-name">${escapeHtml(project.name)}</div>
+          <div class="project-badge">${escapeHtml(project.badge)}</div>
+        </div>
+        <div class="project-desc">${escapeHtml(project.desc)}</div>
+        <div class="project-foot">${escapeHtml(project.updatedAt)}</div>
+      </div>
+    </button>
+  `;
+}
+
+function renderHome(){
+  document.getElementById('homeTab-projects').classList.toggle('active', state.homeTab === 'projects');
+  document.getElementById('homeTab-assets').classList.toggle('active', state.homeTab === 'assets');
+  document.getElementById('homeContentProjects').classList.toggle('show', state.homeTab === 'projects');
+  document.getElementById('homeContentAssets').classList.toggle('show', state.homeTab === 'assets');
+
+  document.getElementById('projectGrid').innerHTML = `
+    <button class="project-card new" onclick="startNewProject()">
+      <div class="new-plus">＋</div>
+      <div class="new-title">新建项目</div>
+      <div class="new-sub">从空白工作台开始</div>
+    </button>
+    ${state.projects.map(renderProjectCard).join('')}
+  `;
+
+  document.getElementById('assetPrimary-image').classList.toggle('active', state.assetPrimaryTab === 'image');
+  document.getElementById('assetPrimary-video').classList.toggle('active', state.assetPrimaryTab === 'video');
+
+  const secondary = state.assetPrimaryTab === 'image'
+    ? [
+        {id:'role', label:'角色'},
+        {id:'scene', label:'场景'},
+        {id:'storyboard', label:'分镜图'}
+      ]
+    : [
+        {id:'shot', label:'分镜视频'}
+      ];
+
+  document.getElementById('assetSecondaryList').innerHTML = secondary.map((item) => `
+    <button class="asset-tab ${item.id === state.assetSecondaryTab ? 'active' : ''}" onclick="setAssetSecondary('${item.id}')">${escapeHtml(item.label)}</button>
+  `).join('');
+
+  const items = state.assetPrimaryTab === 'image'
+    ? ASSET_LIBRARY.image[state.assetSecondaryTab]
+    : ASSET_LIBRARY.video[state.assetSecondaryTab];
+
+  document.getElementById('assetGrid').innerHTML = items.map((item) => `
+    <div class="asset-card">
+      <div class="asset-preview">
+        <div class="asset-pill">${escapeHtml(item.badge)}</div>
+      </div>
+      <div class="asset-card-body">
+        <div class="asset-name">${escapeHtml(item.name)}</div>
+        <div class="asset-copy">${escapeHtml(item.copy)}</div>
+        <div class="asset-foot">${escapeHtml(item.foot)}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderWorkspaceMeta(){
+  const project = currentProject();
+  if(!project) return;
+  document.getElementById('projName').textContent = project.name;
+  document.getElementById('topStatus').textContent = state.currentView === 'edit' ? 'Editing' : STEP_STATUS[project.currentStep];
+}
+
+function renderLeftFields(){
+  const project = currentProject();
+  if(!project) return;
+  document.getElementById('insightProductUrl').value = project.insightDraft.productUrl;
+  document.getElementById('insightConcept').value = project.insightDraft.concept;
+  document.getElementById('insightLanguage').value = project.insightDraft.language;
+  document.getElementById('insightSize').value = project.insightDraft.size;
+}
+
+function renderInsightMeta(){
+  const project = currentProject();
+  if(!project) return;
+  const enterBtn = document.getElementById('enterScriptBtn');
+  enterBtn.disabled = !isInsightComplete(project);
+  enterBtn.className = `btn ${isInsightComplete(project) ? 'btn-primary' : 'btn-muted'}`;
+}
+
+function renderStepHeads(){
+  const project = currentProject();
+  if(!project) return;
+  for(let index = 0; index < STEP_ICONS.length; index += 1){
+    const unlocked = index <= project.maxStep;
+    const head = document.getElementById(`wh${index}`);
+    const dot = document.getElementById(`wd${index}`);
+    const label = document.getElementById(`wl${index}`);
+    if(!head || !dot || !label) continue;
+    head.classList.toggle('on', index === project.currentStep);
+    head.classList.toggle('locked', !unlocked);
+    dot.className = 'wf-dot';
+    label.className = 'wf-label';
+    if(index < project.currentStep){
+      dot.classList.add('done');
+      label.classList.add('done');
+      dot.textContent = '✓';
+    }else if(index === project.currentStep){
+      dot.classList.add('cur');
+      label.classList.add('cur');
+      dot.textContent = STEP_ICONS[index];
+    }else{
+      dot.classList.add('fut');
+      label.classList.add('fut');
+      dot.textContent = STEP_ICONS[index];
+    }
+    const body = document.getElementById(`wb${index}`);
+    if(body){
+      body.classList.toggle('open', index === project.currentStep);
+    }
+  }
+}
+
+function renderDirectionCards(){
+  const project = currentProject();
+  if(!project) return;
+  const productName = project.insightDraft.productName || '当前产品';
+  document.getElementById('directionNote').textContent = `AI 已根据“${productName} / ${project.insightDraft.language} / ${project.insightDraft.size}”组织出 3 个剧情方向。先选主线，再推进到分镜绘制。`;
+  document.getElementById('directionList').innerHTML = project.directionOptions.map((item, index) => `
+    <div class="prompt-preview ${index === project.selectedDirection ? 'stale' : ''}" onclick="selectDirection(${index})">
+      <div class="pp-head">
+        <span class="pp-name">${escapeHtml(item.label)} · ${escapeHtml(item.title)}</span>
+        <span class="badge ${index === project.selectedDirection ? 'b-ing' : 'b-wait'}">${index === project.selectedDirection ? '已选中' : '候选'}</span>
+      </div>
+      <div class="pp-prompt">${escapeHtml(item.summary)}</div>
+      <div class="pp-meta">${item.stats.boards} 分镜 · ${item.stats.roles} 角色 · ${item.stats.scenes} 场景 · ${escapeHtml(item.stats.duration)}</div>
+    </div>
+  `).join('');
+}
+
+function getStatusBadge(node, project){
+  if(hasDirtyInputs(project, node)){
+    return {className:'b-ing', text:'输入已更新'};
+  }
+  if(node.versions.length){
+    return {className:'b-done', text:`✓ v${node.primaryVersion + 1}`};
+  }
+  return {className:'b-wait', text:'待生成'};
+}
+
+function hasDirtyInputs(project, node){
+  const refs = getIncomingRefIds(project, node.id);
+  if(!refs.length) return false;
+  return refs.some((refId) => {
+    const used = node.inputVersionMap?.[refId] ?? 0;
+    return getNodeVersionNumber(project, refId) !== used;
+  });
+}
+
+function renderPreviewListByTag(tag, containerId){
+  const project = currentProject();
+  if(!project) return;
+  const nodes = project.nodes.filter((node) => node.processTag === tag);
+  document.getElementById(containerId).innerHTML = nodes.map((node) => {
+    const refs = getIncomingRefIds(project, node.id);
+    const badge = getStatusBadge(node, project);
+    return `
+      <div class="prompt-preview ${hasDirtyInputs(project, node) ? 'stale' : ''}" onclick="focusNode('${node.id}')">
+        <div class="pp-head">
+          <span class="pp-name">${escapeHtml(node.label)}</span>
+          <span class="badge ${badge.className}">${escapeHtml(badge.text)}</span>
+        </div>
+        <div class="pp-prompt">${escapeHtml(ellipsis(node.prompt || node.subtitle || '', 108))}</div>
+        <div class="pp-meta">${escapeHtml(node.model || '—')} · ${escapeHtml(node.size || '—')} · 引用 ${refs.length} 个上游节点</div>
+        ${hasDirtyInputs(project, node) ? '<div class="pp-warning">⚠ 上游主版本已变化，是否重跑由你决定。</div>' : ''}
+        <div class="pp-actions">
+          <button class="mini-btn" onclick="event.stopPropagation();focusNode('${node.id}')">打开节点</button>
+          <button class="mini-btn" onclick="event.stopPropagation();generateNode('${node.id}')">${node.versions.length ? '重新生成' : '生成'} (${KIND_META[node.kind].cost} 积分)</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function countPendingByTags(project, tags){
+  return project.nodes.filter((node) => tags.includes(node.processTag) && (!node.versions.length || hasDirtyInputs(project, node))).length;
+}
+
+function getPendingCost(project, tags){
+  return project.nodes
+    .filter((node) => tags.includes(node.processTag) && (!node.versions.length || hasDirtyInputs(project, node)))
+    .reduce((sum, node) => sum + KIND_META[node.kind].cost, 0);
+}
+
+function countReadyVideos(project){
+  return project.nodes.filter((node) => node.processTag === '分镜视频' && node.versions.length).length;
+}
+
+function renderStepPanels(){
+  const project = currentProject();
+  if(!project) return;
+  renderPreviewListByTag('角色', 'stepRoleList');
+  renderPreviewListByTag('场景', 'stepSceneList');
+  renderPreviewListByTag('分镜图', 'stepBoardList');
+  renderPreviewListByTag('分镜视频', 'stepVideoList');
+  document.getElementById('stepRoleBatchBtn').textContent = `批量生成全部未完成 (${getPendingCost(project, ['角色'])} 积分)`;
+  document.getElementById('stepSceneBatchBtn').textContent = `批量生成全部未完成 (${getPendingCost(project, ['场景'])} 积分)`;
+  document.getElementById('stepBoardBatchBtn').textContent = `批量生成全部未完成 (${getPendingCost(project, ['分镜图'])} 积分)`;
+  document.getElementById('stepVideoBatchBtn').textContent = `批量生成全部未完成 (${getPendingCost(project, ['分镜视频'])} 积分)`;
+  document.getElementById('editEntryText').textContent = `当前已有 ${countReadyVideos(project)} / ${project.nodes.filter((node) => node.processTag === '分镜视频').length} 个视频版本可以作为剪辑输入。`;
+}
+
+function getPrimaryThumb(node){
+  return node.versions[node.primaryVersion]?.thumb || null;
+}
+
+function renderNodeHandles(node){
+  const handles = node.flowRole === 'workflow' ? ['top','bottom'] : ['top','right','bottom','left'];
+  return handles.map((handle) => {
+    const active = state.handleGesture?.nodeId === node.id && state.handleGesture?.handle === handle;
+    return `
+      <button class="node-handle node-handle-${handle} ${active ? 'active' : ''}" data-handle="${handle}" onpointerdown="startHandleGesture(event, '${node.id}', '${handle}')">
+        <span class="handle-orb">+</span>
+      </button>
+    `;
+  }).join('');
+}
+
+function renderNodeMedia(node){
+  const thumb = getPrimaryThumb(node);
+  if(thumb){
+    return `
+      <div class="node-media">
+        <img src="${thumb}" alt="${escapeHtml(node.label)}">
+        ${node.kind === 'video' ? '<div class="thumb-play">▶</div>' : ''}
+      </div>
+    `;
+  }
+  return `
+    <div class="node-media">
+      <div class="media-placeholder media-${node.kind}">${KIND_META[node.kind].icon}</div>
+      ${node.kind === 'video' ? '<div class="thumb-play">▶</div>' : ''}
+    </div>
+  `;
+}
+
+function renderTextNodeBody(node){
+  if(node.processTag === '洞察'){
+    const fields = node.content.fields || {};
+    return `
+      <div class="text-body insight-inline" onclick="event.stopPropagation()">
+        <div class="node-title">产品洞察</div>
+        <div class="insight-form">
+          <div class="insight-cell">
+            <span class="insight-label">产品链接</span>
+            <input class="insight-input" value="${escapeHtml(fields.productUrl || '')}" placeholder="https://shop.example.com/product" onchange="updateInsightFieldFromNode('productUrl', this.value)" onclick="event.stopPropagation()">
+          </div>
+          <div class="insight-cell">
+            <span class="insight-label">产品名称</span>
+            <input class="insight-input" value="${escapeHtml(fields.productName || '')}" placeholder="识别不到可手动补充" onchange="updateInsightFieldFromNode('productName', this.value)" onclick="event.stopPropagation()">
+          </div>
+          <div class="insight-cell">
+            <span class="insight-label">用户痛点</span>
+            <textarea class="insight-textarea" rows="3" placeholder="识别不到可手动补充" onchange="updateInsightFieldFromNode('painPoint', this.value)" onclick="event.stopPropagation()">${escapeHtml(fields.painPoint || '')}</textarea>
+          </div>
+          <div class="insight-cell">
+            <span class="insight-label">产品方案</span>
+            <textarea class="insight-textarea" rows="3" placeholder="识别不到可手动补充" onchange="updateInsightFieldFromNode('solution', this.value)" onclick="event.stopPropagation()">${escapeHtml(fields.solution || '')}</textarea>
+          </div>
+          <div class="insight-cell">
+            <span class="insight-label">剧情构思（选填）</span>
+            <textarea class="insight-textarea" rows="3" placeholder="写下广告故事方向" onchange="updateInsightFieldFromNode('concept', this.value)" onclick="event.stopPropagation()">${escapeHtml(fields.concept || '')}</textarea>
+          </div>
+          <div class="insight-row">
+            <div class="insight-cell">
+              <span class="insight-label">语言</span>
+              <select class="insight-select" onchange="updateInsightFieldFromNode('language', this.value)" onclick="event.stopPropagation()">${renderOptions(['英语','中文','巴西葡语','墨西哥西语','日语'], fields.language || '英语')}</select>
+            </div>
+            <div class="insight-cell">
+              <span class="insight-label">尺寸</span>
+              <select class="insight-select" onchange="updateInsightFieldFromNode('size', this.value)" onclick="event.stopPropagation()">${renderOptions(SIZE_OPTIONS, fields.size || '9:16')}</select>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+  if(node.processTag === '剧情'){
+    return `
+      <div class="text-body">
+        <div class="node-title">${escapeHtml(node.content.title || node.label)}</div>
+        <div class="node-sub">${escapeHtml(node.content.summary || '')}</div>
+        <div class="script-scenes">
+          ${(node.content.scenes || []).map((item) => `
+            <div class="script-scene">
+              <div class="scene-title">${escapeHtml(item.title)}</div>
+              <div class="scene-desc">${escapeHtml(item.desc)}</div>
+              <div class="scene-meta">${escapeHtml(item.meta)}</div>
+            </div>
+          `).join('')}
+        </div>
+        <div class="script-foot">点击节点进入全屏沉浸阅读</div>
+      </div>
+    `;
+  }
+  return `
+    <div class="text-body">
+      <div class="node-title">${escapeHtml(node.label)}</div>
+      <div class="node-sub">${escapeHtml(node.subtitle)}</div>
+      <div class="custom-text-block">${escapeHtml(node.content.text || node.prompt || '写下你希望传递的故事、结构或镜头意图。')}</div>
+    </div>
+  `;
+}
+
+function renderNodeCard(node){
+  const project = currentProject();
+  const tagClass = TAG_CLASS[node.processTag] || 'tag-custom';
+  const dirty = hasDirtyInputs(project, node);
+  const versionText = node.versions.length ? `✓ v${node.primaryVersion + 1}` : dirty ? '输入已更新' : '待生成';
+  const statusClass = node.versions.length ? 'status-done' : dirty ? 'status-dirty' : 'status-wait';
+  const isCustom = node.flowRole === 'custom';
+  const style = isCustom ? `style="transform:translate(${node.x}px, ${node.y}px);"` : '';
+  const onPointerDown = isCustom ? `onpointerdown="startNodeDrag(event, '${node.id}')"` : '';
+  return `
+    <div class="node-card ${node.kind} ${node.flowRole} ${dirty ? 'input-changed' : ''} ${state.activeNodeId === node.id ? 'hl' : ''}" data-node-id="${node.id}" ${style} onclick="openNode('${node.id}', event)" ${onPointerDown}>
+      <span class="kind-pill ${KIND_META[node.kind].className}">${escapeHtml(KIND_META[node.kind].label)}</span>
+      <span class="tag-pill ${tagClass}">${escapeHtml(node.processTag || '自由')}</span>
+      <span class="dirty-banner">⚠ 输入已更新</span>
+      ${renderNodeHandles(node)}
+      ${node.kind === 'text' ? renderTextNodeBody(node) : `${renderNodeMedia(node)}<div class="node-info"><div class="node-name">${escapeHtml(node.label)}</div><div class="node-desc">${escapeHtml(node.subtitle || node.prompt || '')}</div><div class="node-meta">${escapeHtml(node.model || '—')} · ${escapeHtml(node.kind === 'video' ? `${node.duration} · ${node.videoMode}` : node.size || '—')}</div></div>`}
+      <span class="node-status ${statusClass}">${escapeHtml(versionText)}</span>
+    </div>
+  `;
+}
+
+function renderAddButton(kind){
+  return `
+    <button class="add-node-btn" onclick="showAddMenu(event, '${kind}')">
+      <div class="add-plus">＋</div>
+      <div class="add-copy">添加 ${escapeHtml(KIND_META[kind].label)}</div>
+    </button>
+  `;
+}
+
+function renderSection(sectionKey, containerId, pillId, fallbackKind = 'image'){
+  const project = currentProject();
+  if(!project) return;
+  const nodes = getNodesBySection(project, sectionKey);
+  const generated = nodes.filter((node) => node.versions.length).length;
+  let pill = '';
+  if(sectionKey === 'insight'){
+    pill = isInsightComplete(project) ? '可进入剧本生成' : '待补核心字段';
+  }else if(sectionKey === 'script'){
+    const scriptNode = nodes[0];
+    pill = scriptNode ? `${(scriptNode.content.scenes || []).length} 个段落` : '等待进入';
+  }else if(sectionKey === 'custom'){
+    pill = `${nodes.length} 个自由节点`;
+  }else{
+    pill = `${generated}/${nodes.length} 已出版本`;
+  }
+  document.getElementById(pillId).textContent = pill;
+  const addButton = sectionKey === 'custom' ? renderAddButton(fallbackKind) : '';
+  document.getElementById(containerId).innerHTML = `${nodes.map(renderNodeCard).join('')}${addButton}`;
+}
+
+function renderCanvas(){
+  const project = currentProject();
+  if(!project) return;
+  renderSection('insight', 'insightNodeList', 'insightPill', 'text');
+  renderSection('script', 'scriptNodeList', 'scriptPill', 'text');
+  renderSection('character', 'characterNodeList', 'characterPill', 'image');
+  renderSection('scene', 'sceneNodeList', 'scenePill', 'image');
+  renderSection('storyboard', 'storyboardNodeList', 'storyboardPill', 'image');
+  renderSection('video', 'videoNodeList', 'videoPill', 'video');
+  renderSection('custom', 'customNodeList', 'customPill', state.addMenuPreferredKind || 'image');
+
+  const visible = new Set(STEP_SECTION_KEYS[project.currentStep] || []);
+  if(!getCustomNodes(project).length){
+    visible.delete('custom');
+  }
+  ['insight','script','character','scene','storyboard','video','custom'].forEach((section) => {
+    const nodeCount = getNodesBySection(project, section).length;
+    const shouldShow = section === 'custom' ? visible.has(section) : (visible.has(section) && nodeCount > 0);
+    document.getElementById(`cs-${section}`).classList.toggle('show', shouldShow);
+  });
+  const hasVisibleSection = Array.from(document.querySelectorAll('.canvas-section')).some((element) => element.classList.contains('show'));
+  document.getElementById('cEmpty').style.display = hasVisibleSection ? 'none' : 'flex';
+}
+
+function renderZoom(){
+  document.getElementById('zoomLabel').textContent = `${Math.round(state.zoom * 100)}%`;
+  document.getElementById('canvasScale').style.transform = `scale(${state.zoom})`;
+}
+
+function renderWorkspace(){
+  renderWorkspaceMeta();
+  renderLeftFields();
+  renderInsightMeta();
+  renderStepHeads();
+  renderDirectionCards();
+  renderStepPanels();
+  renderCanvas();
+  renderZoom();
+  renderEditor();
+  renderReader();
+  document.getElementById('editPage').classList.toggle('show', state.currentView === 'edit');
+  scheduleDrawLinks();
+}
+
+function renderView(){
+  const workspaceVisible = state.currentView === 'workspace' || state.currentView === 'edit';
+  document.getElementById('homeView').classList.toggle('show', state.currentView === 'home');
+  document.getElementById('workspaceView').classList.toggle('show', workspaceVisible);
+}
+
+function renderAll(){
+  renderView();
+  renderHome();
+  if(state.currentView !== 'home'){
+    renderWorkspace();
+  }
+}
+
+function showToast(message){
+  const toast = document.getElementById('toast');
+  toast.textContent = message;
+  toast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove('show'), 1800);
+}
+
+function commitInsightInput(inputId, value){
+  const project = currentProject();
+  if(!project) return;
+  const key = getInsightFieldMap()[inputId];
+  if(!key) return;
+  project.insightDraft[key] = value;
+  renderInsightMeta();
+}
+
+function commitInsightFieldChange(key, value){
+  const project = currentProject();
+  if(!project) return;
+  project.insightDraft[key] = value;
+  const insightNode = getNode(project, 'wf-insight');
+  if(insightNode){
+    insightNode.content.fields[key] = value;
+    bumpNodeRevision(insightNode);
+  }
+  if(key === 'productName'){
+    refreshDirectionOptions(project);
+  }
+  updateProjectCardMeta(project);
+  renderAll();
+}
+
+function handleInsightEnter(event){
+  if(event.key === 'Enter'){
+    event.preventDefault();
+    handleInsightParse();
+  }
+}
+
+function handleInsightParse(){
+  const project = currentProject();
+  if(!project) return;
+  const baseDraft = project.insightDraft;
+  if(!baseDraft.productUrl.trim() || !baseDraft.language.trim() || !baseDraft.size.trim()){
+    showToast('请先填写产品链接、语言和尺寸');
+    return;
+  }
+  const parsed = deriveProductFields(baseDraft.productUrl.trim(), baseDraft.concept.trim());
+  project.insightDraft.productName = parsed.productName;
+  project.insightDraft.painPoint = parsed.painPoint;
+  project.insightDraft.solution = parsed.solution;
+  const insightNode = ensureInsightNode(project);
+  insightNode.content.fields = {
+    productUrl:project.insightDraft.productUrl.trim(),
+    concept:project.insightDraft.concept.trim(),
+    language:project.insightDraft.language,
+    size:project.insightDraft.size,
+    productName:project.insightDraft.productName,
+    painPoint:project.insightDraft.painPoint,
+    solution:project.insightDraft.solution
+  };
+  bumpNodeRevision(insightNode);
+  project.maxStep = Math.max(project.maxStep, 0);
+  refreshDirectionOptions(project);
+  updateProjectCardMeta(project);
+  renderAll();
+  showToast('已生成产品洞察节点');
+}
+
+function selectDirection(index){
+  const project = currentProject();
+  if(!project) return;
+  project.selectedDirection = index;
+  if(project.currentStep >= 2){
+    rebuildWorkflowFromDirection(project);
+    showToast('已按新方向重建下游流程节点');
+  }else if(project.currentStep >= 1){
+    ensureScriptNode(project);
+  }
+  renderAll();
+}
+
+function enterScriptGeneration(){
+  const project = currentProject();
+  if(!project) return;
+  if(!isInsightComplete(project)){
+    showToast('产品洞察仍有缺失字段，暂时不能进入剧本生成');
+    return;
+  }
+  project.maxStep = Math.max(project.maxStep, 1);
+  project.currentStep = 1;
+  ensureScriptNode(project);
+  renderAll();
+  showToast('已进入剧本生成，并新增剧情脚本文本节点');
+}
+
+function confirmDirectionAndAdvance(){
+  const project = currentProject();
+  if(!project) return;
+  if(project.currentStep < 1){
+    showToast('请先进入剧本生成');
+    return;
+  }
+  rebuildWorkflowFromDirection(project);
+  project.maxStep = Math.max(project.maxStep, 2);
+  project.currentStep = 2;
+  renderAll();
+  showToast(`已确认方向：${project.directionOptions[project.selectedDirection].title}`);
+}
+
+function advanceToScene(){
+  const project = currentProject();
+  if(!project) return;
+  project.maxStep = Math.max(project.maxStep, 3);
+  project.currentStep = 3;
+  renderAll();
+}
+
+function advanceToStoryboard(){
+  const project = currentProject();
+  if(!project) return;
+  project.maxStep = Math.max(project.maxStep, 4);
+  project.currentStep = 4;
+  renderAll();
+}
+
+function advanceToVideo(){
+  const project = currentProject();
+  if(!project) return;
+  project.maxStep = Math.max(project.maxStep, 5);
+  project.currentStep = 5;
+  renderAll();
+}
+
+function advanceToEdit(){
+  const project = currentProject();
+  if(!project) return;
+  project.maxStep = Math.max(project.maxStep, 6);
+  project.currentStep = 6;
+  state.currentView = 'edit';
+  renderAll();
+}
+
+function toggleStep(step){
+  const project = currentProject();
+  if(!project) return;
+  if(step > project.maxStep){
+    showToast('先完成前一步，再往下走');
+    return;
+  }
+  project.currentStep = step;
+  state.activeNodeId = null;
+  state.fullscreenReader.open = false;
+  if(state.currentView === 'edit'){
+    state.currentView = 'workspace';
+  }
+  renderAll();
+}
+
+function focusNode(nodeId){
+  const project = currentProject();
+  if(!project) return;
+  const node = getNode(project, nodeId);
+  if(!node) return;
+  const requiredStep = {
+    insight:0,
+    script:1,
+    character:2,
+    scene:3,
+    storyboard:4,
+    video:5,
+    custom:Math.min(project.maxStep, 1)
+  }[node.section] ?? 0;
+  if(project.currentStep < requiredStep && requiredStep <= project.maxStep){
+    project.currentStep = requiredStep;
+    renderAll();
+  }
+  requestAnimationFrame(() => {
+    const element = document.querySelector(`[data-node-id="${nodeId}"]`);
+    if(!element) return;
+    element.scrollIntoView({behavior:'smooth', block:'center', inline:'center'});
+    openNodeByElement(nodeId, element);
+  });
+}
+
+function positionEditor(element){
+  const editor = document.getElementById('nodeEditor');
+  const rect = element.getBoundingClientRect();
+  let left = rect.right + 14;
+  let top = rect.top;
+  if(left + 360 > window.innerWidth){
+    left = rect.left - 372;
+  }
+  if(top + 580 > window.innerHeight){
+    top = window.innerHeight - 592;
+  }
+  if(top < 12) top = 12;
+  if(left < 12) left = 12;
+  editor.style.left = `${left}px`;
+  editor.style.top = `${top}px`;
+}
+
+function openNode(nodeId, event){
+  event.stopPropagation();
+  if(performance.now() < state.dragClickSuppressUntil){
+    return;
+  }
+  const project = currentProject();
+  const node = getNode(project, nodeId);
+  if(!node) return;
+  if(node.processTag === '洞察'){
+    closeNodeEditor();
+    return;
+  }
+  if(node.processTag === '剧情' && node.kind === 'text'){
+    openReader(nodeId);
+    return;
+  }
+  openNodeByElement(nodeId, event.currentTarget);
+}
+
+function openNodeByElement(nodeId, element){
+  const project = currentProject();
+  const node = getNode(project, nodeId);
+  if(!node || node.processTag === '洞察') return;
+  state.activeNodeId = nodeId;
+  renderEditor();
+  positionEditor(element);
+}
+
+function closeNodeEditor(){
+  state.activeNodeId = null;
+  document.getElementById('nodeEditor').classList.remove('open');
+}
+
+function renderOptions(options, current){
+  return options.map((item) => `<option ${item === current ? 'selected' : ''}>${escapeHtml(item)}</option>`).join('');
+}
+
+function renderRefItem(project, node, refId){
+  const refNode = getNode(project, refId);
+  if(!refNode) return '';
+  const currentVersion = getNodeVersionNumber(project, refId);
+  const usedVersion = node.inputVersionMap?.[refId] ?? 0;
+  const stale = currentVersion !== usedVersion;
+  const thumb = getPrimaryThumb(refNode);
+  return `
+    <div class="ref-item ${stale ? 'stale' : ''}">
+      <div class="ref-thumb">${thumb ? `<img src="${thumb}" alt="${escapeHtml(refNode.label)}">` : KIND_META[refNode.kind].icon}</div>
+      <div>
+        <div class="ref-name">${escapeHtml(refNode.label)}</div>
+        <div class="ref-meta">${stale ? `上次使用 v${usedVersion || 0}，当前主版本 v${currentVersion}` : `当前引用主版本 v${currentVersion}`}</div>
+      </div>
+    </div>
+  `;
+}
+
+function renderVersionThumb(node, version, index){
+  if(version.thumb){
+    return `<img src="${version.thumb}" alt="${escapeHtml(node.label)}">`;
+  }
+  return `<div class="ver-copy">${escapeHtml(ellipsis(version.text || node.label, 30))}</div>`;
+}
+
+function renderEditor(){
+  const project = currentProject();
+  const editor = document.getElementById('nodeEditor');
+  if(!project || !state.activeNodeId){
+    editor.classList.remove('open');
+    document.querySelectorAll('[data-node-id]').forEach((element) => element.classList.remove('hl'));
+    return;
+  }
+  const node = getNode(project, state.activeNodeId);
+  if(!node){
+    editor.classList.remove('open');
+    return;
+  }
+  document.getElementById('neType').textContent = KIND_META[node.kind].label;
+  document.getElementById('neType').className = `ne-type ${KIND_META[node.kind].className}`;
+  document.getElementById('neTitle').textContent = node.label;
+
+  const refs = getIncomingRefIds(project, node.id);
+  const refsBlock = refs.length ? `
+    <div class="ref-block">
+      <div class="block-title">输入引用</div>
+      ${refs.map((refId) => renderRefItem(project, node, refId)).join('')}
+    </div>
+  ` : '';
+
+  const versionsBlock = node.versions.length ? `
+    <div class="ver-block">
+      <div class="block-title">版本画廊</div>
+      <div class="ver-gallery">
+        ${node.versions.map((version, index) => `
+          <button class="ver-thumb ${index === node.primaryVersion ? 'primary' : ''}" onclick="setPrimaryVersion('${node.id}', ${index})">
+            <div class="ver-frame">
+              ${renderVersionThumb(node, version, index)}
+              <div class="ver-star">${index === node.primaryVersion ? '★' : '☆'}</div>
+            </div>
+            <div class="ver-label">v${index + 1}${index === node.primaryVersion ? ' · 主版本' : ''}</div>
+          </button>
+        `).join('')}
+      </div>
+    </div>
+  ` : '';
+
+  let body = '';
+  if(node.processTag === '洞察'){
+    const fields = node.content.fields || {};
+    body = `
+      <div class="ne-fd">
+        <label>产品链接</label>
+        <input value="${escapeHtml(fields.productUrl || '')}" onchange="updateInsightFieldFromEditor('productUrl', this.value)">
+      </div>
+      <div class="ne-fd">
+        <label>产品名称</label>
+        <input value="${escapeHtml(fields.productName || '')}" onchange="updateInsightFieldFromEditor('productName', this.value)">
+      </div>
+      <div class="ne-fd">
+        <label>用户痛点</label>
+        <textarea rows="3" onchange="updateInsightFieldFromEditor('painPoint', this.value)">${escapeHtml(fields.painPoint || '')}</textarea>
+      </div>
+      <div class="ne-fd">
+        <label>产品方案</label>
+        <textarea rows="3" onchange="updateInsightFieldFromEditor('solution', this.value)">${escapeHtml(fields.solution || '')}</textarea>
+      </div>
+      <div class="ne-fd">
+        <label>剧情构思（选填）</label>
+        <textarea rows="3" onchange="updateInsightFieldFromEditor('concept', this.value)">${escapeHtml(fields.concept || '')}</textarea>
+      </div>
+      <div class="ne-r2">
+        <div class="ne-fd">
+          <label>语言</label>
+          <select onchange="updateInsightFieldFromEditor('language', this.value)">${renderOptions(['英语','中文','巴西葡语','墨西哥西语','日语'], fields.language)}</select>
+        </div>
+        <div class="ne-fd">
+          <label>尺寸</label>
+          <select onchange="updateInsightFieldFromEditor('size', this.value)">${renderOptions(SIZE_OPTIONS, fields.size)}</select>
+        </div>
+      </div>
+    `;
+  }else if(node.kind === 'text'){
+    body = `
+      ${versionsBlock}
+      ${refsBlock}
+      <div class="ne-fd">
+        <label>节点名称</label>
+        <input id="nodeLabel" value="${escapeHtml(node.label)}">
+      </div>
+      <div class="ne-fd">
+        <label>内容文本</label>
+        <textarea id="nodeText" rows="6">${escapeHtml(node.content.text || '')}</textarea>
+      </div>
+      <div class="ne-fd">
+        <label>提示词 / 生成指令</label>
+        <textarea id="nodePrompt" rows="4">${escapeHtml(node.prompt || '')}</textarea>
+      </div>
+      <div class="ne-fd">
+        <label>模型</label>
+        <select id="nodeModel">${renderOptions(MODEL_OPTIONS.text, node.model || MODEL_OPTIONS.text[0])}</select>
+      </div>
+      <div class="ne-cost">
+        <span>生成新版本消耗</span>
+        <span>${KIND_META[node.kind].cost} 积分</span>
+      </div>
+      <div class="editor-actions">
+        <button class="btn btn-secondary" onclick="saveActiveNode()">保存设置</button>
+        <button class="btn btn-primary" onclick="generateNode('${node.id}')">生成新版本</button>
+      </div>
+    `;
+  }else if(node.kind === 'asset'){
+    body = `
+      ${refsBlock}
+      <div class="ne-fd">
+        <label>节点名称</label>
+        <input id="nodeLabel" value="${escapeHtml(node.label)}">
+      </div>
+      <div class="ne-r2">
+        <div class="ne-fd">
+          <label>资产类型</label>
+          <select id="assetType">${renderOptions(['image','video'], node.assetType || 'image')}</select>
+        </div>
+        <div class="ne-fd">
+          <label>展示尺寸</label>
+          <select id="nodeSize">${renderOptions(SIZE_OPTIONS, node.size || '9:16')}</select>
+        </div>
+      </div>
+      <div class="ne-fd">
+        <label>备注</label>
+        <textarea id="nodeText" rows="4">${escapeHtml(node.content.text || '')}</textarea>
+      </div>
+      <div class="editor-actions">
+        <button class="btn btn-secondary" onclick="saveActiveNode()">保存设置</button>
+      </div>
+    `;
+  }else{
+    body = `
+      ${versionsBlock}
+      ${refsBlock}
+      <div class="ne-fd">
+        <label>节点名称</label>
+        <input id="nodeLabel" value="${escapeHtml(node.label)}">
+      </div>
+      <div class="ne-fd">
+        <label>提示词</label>
+        <textarea id="nodePrompt" rows="4">${escapeHtml(node.prompt || '')}</textarea>
+      </div>
+      <div class="ne-r2">
+        <div class="ne-fd">
+          <label>模型</label>
+          <select id="nodeModel">${renderOptions(MODEL_OPTIONS[node.kind], node.model || MODEL_OPTIONS[node.kind][0])}</select>
+        </div>
+        <div class="ne-fd">
+          <label>尺寸</label>
+          <select id="nodeSize">${renderOptions(SIZE_OPTIONS, node.size || '9:16')}</select>
+        </div>
+      </div>
+      ${node.kind === 'video' ? `
+        <div class="ne-r2">
+          <div class="ne-fd">
+            <label>时长</label>
+            <select id="nodeDuration">${renderOptions(DURATION_OPTIONS, node.duration || '5s')}</select>
+          </div>
+          <div class="ne-fd">
+            <label>视频模式</label>
+            <select id="nodeVideoMode">${renderOptions(VIDEO_MODE_OPTIONS, node.videoMode || 'text-to-video')}</select>
+          </div>
+        </div>
+      ` : ''}
+      <div class="ne-cost">
+        <span>生成新版本消耗</span>
+        <span>${KIND_META[node.kind].cost} 积分</span>
+      </div>
+      <div class="editor-actions">
+        <button class="btn btn-secondary" onclick="saveActiveNode()">保存设置</button>
+        <button class="btn btn-primary" onclick="generateNode('${node.id}')">生成新版本</button>
+      </div>
+    `;
+  }
+
+  document.getElementById('neBody').innerHTML = body;
+  editor.classList.add('open');
+  document.querySelectorAll('[data-node-id]').forEach((element) => {
+    element.classList.toggle('hl', element.dataset.nodeId === state.activeNodeId);
+  });
+}
+
+function syncInsightNodeFromDraft(project){
+  const insightNode = ensureInsightNode(project);
+  insightNode.content.fields.productUrl = project.insightDraft.productUrl;
+  insightNode.content.fields.concept = project.insightDraft.concept;
+  insightNode.content.fields.language = project.insightDraft.language;
+  insightNode.content.fields.size = project.insightDraft.size;
+  insightNode.content.fields.productName = project.insightDraft.productName;
+  insightNode.content.fields.painPoint = project.insightDraft.painPoint;
+  insightNode.content.fields.solution = project.insightDraft.solution;
+  return insightNode;
+}
+
+function updateInsightFieldFromNode(key, value){
+  const project = currentProject();
+  if(!project) return;
+  project.insightDraft[key] = value;
+  const insightNode = syncInsightNodeFromDraft(project);
+  bumpNodeRevision(insightNode);
+  if(key === 'productName'){
+    refreshDirectionOptions(project);
+  }
+  updateProjectCardMeta(project);
+  renderAll();
+}
+
+function updateInsightFieldFromEditor(key, value){
+  updateInsightFieldFromNode(key, value);
+}
+
+function saveActiveNode(){
+  const project = currentProject();
+  const node = getNode(project, state.activeNodeId);
+  if(!project || !node) return;
+  if(node.processTag === '洞察') return;
+  const label = document.getElementById('nodeLabel')?.value?.trim();
+  const prompt = document.getElementById('nodePrompt')?.value ?? node.prompt;
+  const model = document.getElementById('nodeModel')?.value ?? node.model;
+  const size = document.getElementById('nodeSize')?.value ?? node.size;
+  const text = document.getElementById('nodeText')?.value ?? node.content.text;
+  const duration = document.getElementById('nodeDuration')?.value ?? node.duration;
+  const videoMode = document.getElementById('nodeVideoMode')?.value ?? node.videoMode;
+  const assetType = document.getElementById('assetType')?.value ?? node.assetType;
+  if(label){
+    node.label = label;
+  }
+  node.prompt = prompt;
+  node.model = model;
+  node.size = size;
+  if(node.kind === 'text' || node.kind === 'asset'){
+    node.content.text = text;
+    bumpNodeRevision(node);
+  }
+  if(node.kind === 'video'){
+    node.duration = duration;
+    node.videoMode = videoMode;
+  }
+  if(node.kind === 'asset'){
+    node.assetType = assetType;
+  }
+  updateProjectCardMeta(project);
+  renderAll();
+  showToast(`已保存 ${node.label} 的设置`);
+}
+
+function generateNodeVersion(project, nodeId, options = {}){
+  const node = getNode(project, nodeId);
+  if(!node || node.kind === 'asset') return;
+  const versionNumber = node.versions.length + 1;
+  const version = {
+    id:versionNumber,
+    thumb:(node.kind === 'image' || node.kind === 'video') ? makeVersionThumb(node, versionNumber) : '',
+    text:node.kind === 'text' ? `${node.content.text || node.prompt || node.label} · v${versionNumber}` : ''
+  };
+  node.versions.push(version);
+  node.primaryVersion = node.versions.length - 1;
+  node.status = 'done';
+  node.revision = versionNumber;
+  node.inputVersionMap = Object.fromEntries(getIncomingRefIds(project, node.id).map((refId) => [refId, getNodeVersionNumber(project, refId)]));
+  if(!options.silent){
+    showToast(`${node.label} 已生成 v${versionNumber}`);
+  }
+}
+
+function generateNode(nodeId, options = {}){
+  const project = currentProject();
+  if(!project) return;
+  const node = getNode(project, nodeId);
+  if(!node || node.kind === 'asset' || (node.kind === 'text' && node.processTag === '洞察')) return;
+  if(state.activeNodeId === nodeId){
+    saveActiveNode();
+  }
+  generateNodeVersion(project, nodeId, options);
+  renderAll();
+  if(state.activeNodeId === nodeId){
+    requestAnimationFrame(() => {
+      const element = document.querySelector(`[data-node-id="${nodeId}"]`);
+      if(element){
+        positionEditor(element);
+      }
+    });
+  }
+}
+
+function batchGenerate(tags){
+  const project = currentProject();
+  if(!project) return;
+  const targets = project.nodes.filter((node) => tags.includes(node.processTag) && (!node.versions.length || hasDirtyInputs(project, node)));
+  if(!targets.length){
+    showToast('当前没有需要批量生成的节点');
+    return;
+  }
+  targets.forEach((node) => generateNodeVersion(project, node.id, {silent:true}));
+  renderAll();
+  showToast(`已批量生成 ${targets.length} 个节点`);
+}
+
+function setPrimaryVersion(nodeId, index){
+  const project = currentProject();
+  const node = getNode(project, nodeId);
+  if(!project || !node || !node.versions[index]) return;
+  node.primaryVersion = index;
+  node.revision = index + 1;
+  renderAll();
+  showToast(`${node.label} 已切换主版本为 v${index + 1}`);
+  requestAnimationFrame(() => {
+    const element = document.querySelector(`[data-node-id="${nodeId}"]`);
+    if(element){
+      positionEditor(element);
+    }
+  });
+}
+
+function openReader(nodeId){
+  state.fullscreenReader = {open:true, nodeId, mode:'reading'};
+  renderReader();
+}
+
+function closeReader(){
+  state.fullscreenReader.open = false;
+  document.getElementById('readerOverlay').classList.remove('show');
+}
+
+function renderReader(){
+  const project = currentProject();
+  const overlay = document.getElementById('readerOverlay');
+  if(!project || !state.fullscreenReader.open){
+    overlay.classList.remove('show');
+    return;
+  }
+  const node = getNode(project, state.fullscreenReader.nodeId);
+  if(!node){
+    overlay.classList.remove('show');
+    return;
+  }
+  overlay.classList.add('show');
+  document.getElementById('readerTitle').textContent = node.content.title || node.label;
+  document.getElementById('readerIntro').textContent = node.content.intro || node.content.summary || '';
+  document.getElementById('readerScenes').innerHTML = (node.content.scenes || []).map((scene) => `
+    <div class="reader-scene">
+      <div class="reader-scene-title">${escapeHtml(scene.title)}</div>
+      <div class="reader-scene-copy">${escapeHtml(scene.desc)}</div>
+      <div class="reader-scene-meta">${escapeHtml(scene.meta)}</div>
+    </div>
+  `).join('');
+}
+
+function openEditorPage(){
+  const project = currentProject();
+  if(project){
+    project.maxStep = Math.max(project.maxStep, 6);
+    project.currentStep = 6;
+  }
+  state.currentView = 'edit';
+  renderAll();
+}
+
+function closeEditorPage(){
+  state.currentView = 'workspace';
+  renderAll();
+}
+
+function adjustZoom(delta){
+  state.zoom = Math.max(0.46, Math.min(1.04, +(state.zoom + delta).toFixed(2)));
+  renderZoom();
+  scheduleDrawLinks();
+}
+
+function adjustZoomAt(delta, clientX, clientY){
+  const canvas = document.getElementById('canvas');
+  const rect = canvas.getBoundingClientRect();
+  const nextZoom = Math.max(0.46, Math.min(1.04, +(state.zoom + delta).toFixed(2)));
+  if(nextZoom === state.zoom) return;
+  const originX = canvas.scrollLeft + (clientX - rect.left);
+  const originY = canvas.scrollTop + (clientY - rect.top);
+  const ratio = nextZoom / state.zoom;
+  state.zoom = nextZoom;
+  renderZoom();
+  canvas.scrollLeft = originX * ratio - (clientX - rect.left);
+  canvas.scrollTop = originY * ratio - (clientY - rect.top);
+  scheduleDrawLinks();
+}
+
+function resetViewport(){
+  state.zoom = 0.62;
+  renderZoom();
+  document.getElementById('canvas').scrollTo({left:0, top:0, behavior:'smooth'});
+  scheduleDrawLinks();
+}
+
+function openAddMenuAt(clientX, clientY, preferredKind = 'image', context = {}){
+  state.addMenuPreferredKind = preferredKind;
+  state.addMenuContext = {
+    sourceNodeId:context.sourceNodeId || null,
+    sourceHandle:context.sourceHandle || null
+  };
+  const menu = document.getElementById('addMenu');
+  menu.style.left = `${clientX}px`;
+  menu.style.top = `${clientY}px`;
+  const sourceNode = context.sourceNodeId ? getNode(currentProject(), context.sourceNodeId) : null;
+  document.getElementById('addMenuTitle').textContent = sourceNode
+    ? `从 ${sourceNode.label} 创建关联节点`
+    : `创建自定义功能节点 · 默认 ${KIND_META[preferredKind].label}`;
+  menu.classList.add('open');
+}
+
+function showAddMenu(event, preferredKind = 'image'){
+  event.stopPropagation();
+  openAddMenuAt(event.clientX, event.clientY, preferredKind, {});
+}
+
+function closeAddMenu(){
+  document.getElementById('addMenu').classList.remove('open');
+  state.addMenuContext = {sourceNodeId:null, sourceHandle:null};
+}
+
+function inferPreferredKind(node, handle){
+  if(!node) return 'image';
+  if(node.kind === 'text' && (handle === 'bottom' || handle === 'right')) return 'image';
+  if(node.kind === 'image' && (handle === 'bottom' || handle === 'right')) return 'video';
+  if(node.kind === 'video' && (handle === 'top' || handle === 'left')) return 'image';
+  return 'text';
+}
+
+function addFreeNode(kind){
+  const project = currentProject();
+  if(!project) return;
+  const count = project.nodes.filter((node) => node.kind === kind && node.flowRole === 'custom').length + 1;
+  const node = createBaseNode({
+    id:`custom-${kind}-${state.nodeSequence++}`,
+    kind,
+    flowRole:'custom',
+    processTag:kind === 'asset' ? '资产' : '自由',
+    section:'custom',
+    label:{
+      text:`文本节点 ${count}`,
+      image:`图片节点 ${count}`,
+      video:`视频节点 ${count}`,
+      asset:`资产节点 ${count}`
+    }[kind],
+    subtitle:{
+      text:'自由文本输入，可作为下游提示词来源',
+      image:'自定义图片参考节点',
+      video:'自定义视频生成节点',
+      asset:'导入 / 上传的参考素材'
+    }[kind],
+    prompt:{
+      text:'写下故事、结构或镜头说明，作为后续输入。',
+      image:'Describe the image content, composition, mood, and camera angle.',
+      video:'Describe motion, pacing, shot composition, and emotional beat.',
+      asset:'Imported asset reference.'
+    }[kind],
+    model:kind === 'text' ? MODEL_OPTIONS.text[0] : kind === 'image' ? MODEL_OPTIONS.image[0] : kind === 'video' ? MODEL_OPTIONS.video[0] : MODEL_OPTIONS.asset[0],
+    size:currentProject().insightDraft.size || '9:16',
+    duration:'5s',
+    videoMode:'text-to-video',
+    assetType:kind === 'asset' ? 'image' : '',
+    content:kind === 'text' || kind === 'asset' ? {text:''} : {},
+    x:0,
+    y:0
+  });
+  project.nodes.push(node);
+  const context = state.addMenuContext;
+  if(context.sourceNodeId){
+    if(context.sourceHandle === 'bottom' || context.sourceHandle === 'right'){
+      connectNodes(context.sourceNodeId, context.sourceHandle, node.id, {silent:true, preferAutoTarget:true});
+    }else{
+      connectNodes(node.id, 'right', context.sourceNodeId, {silent:true, forceTargetHandle:'top'});
+    }
+  }
+  project.maxStep = Math.max(project.maxStep, 1);
+  if(project.currentStep < 1){
+    project.currentStep = 1;
+  }
+  closeAddMenu();
+  renderAll();
+  showToast(`已添加 ${node.label}`);
+  requestAnimationFrame(() => focusNode(node.id));
+}
+
+function getOutputMediaType(node){
+  if(node.kind === 'asset'){
+    return node.assetType || 'image';
+  }
+  return node.kind;
+}
+
+function getTargetInputProfile(node){
+  if(node.kind === 'asset'){
+    return {accepts:[]};
+  }
+  if(node.kind === 'text'){
+    return {accepts:['text']};
+  }
+  if(node.kind === 'image'){
+    return {accepts:['text','image']};
+  }
+  if(node.kind === 'video'){
+    return {accepts:node.videoMode === 'image-to-video' ? ['text','image'] : ['text']};
+  }
+  return {accepts:['text']};
+}
+
+function inferTargetHandle(sourceHandle, targetNode){
+  if(targetNode.flowRole === 'workflow'){
+    return sourceHandle === 'top' || sourceHandle === 'left' ? 'bottom' : 'top';
+  }
+  const opposite = {top:'bottom', bottom:'top', left:'right', right:'left'};
+  return opposite[sourceHandle] || 'left';
+}
+
+function isDuplicateEdge(project, source, target){
+  return project.edges.some((edge) => edge.source === source && edge.target === target);
+}
+
+function validateConnection(project, sourceId, sourceHandle, targetId){
+  if(!sourceId || !targetId) return {ok:false, reason:'未找到目标节点'};
+  if(sourceId === targetId) return {ok:false, reason:'节点不能连接到自己'};
+  if(isDuplicateEdge(project, sourceId, targetId)) return {ok:false, reason:'这条连线已经存在'};
+  const sourceNode = getNode(project, sourceId);
+  const targetNode = getNode(project, targetId);
+  if(!sourceNode || !targetNode) return {ok:false, reason:'节点不存在'};
+  if(targetNode.kind === 'asset') return {ok:false, reason:'资产节点只作为输入源，不能作为下游目标'};
+  const outputType = getOutputMediaType(sourceNode);
+  const profile = getTargetInputProfile(targetNode);
+  if(!profile.accepts.includes(outputType)){
+    if(targetNode.kind === 'video' && targetNode.videoMode === 'text-to-video' && outputType === 'image'){
+      return {ok:false, reason:'目标视频节点当前是“文生视频”模式，不能接入图片节点'};
+    }
+    return {ok:false, reason:`${KIND_META[targetNode.kind].label} 当前不支持接入 ${KIND_META[outputType]?.label || outputType}`};
+  }
+  return {ok:true};
+}
+
+function connectNodes(sourceId, sourceHandle, targetId, options = {}){
+  const project = currentProject();
+  if(!project) return false;
+  const validation = validateConnection(project, sourceId, sourceHandle, targetId);
+  if(!validation.ok){
+    if(!options.silent){
+      showToast(validation.reason);
+    }
+    return false;
+  }
+  const targetNode = getNode(project, targetId);
+  const targetHandle = options.forceTargetHandle || inferTargetHandle(sourceHandle, targetNode);
+  project.edges.push(createEdge(sourceId, targetId, sourceHandle, targetHandle));
+  const node = getNode(project, targetId);
+  node.inputVersionMap = {
+    ...(node.inputVersionMap || {}),
+    [sourceId]:getNodeVersionNumber(project, sourceId)
+  };
+  renderAll();
+  if(!options.silent){
+    showToast(`已把 ${getNode(project, sourceId).label} 接到 ${targetNode.label}`);
+  }
+  return true;
+}
+
+function clientToCanvasPoint(clientX, clientY){
+  const scaleRoot = document.getElementById('canvasScale');
+  const rect = scaleRoot.getBoundingClientRect();
+  return {
+    x:(clientX - rect.left) / state.zoom,
+    y:(clientY - rect.top) / state.zoom
+  };
+}
+
+function getNodeElement(nodeId){
+  return document.querySelector(`[data-node-id="${nodeId}"]`);
+}
+
+function getHandleCenter(nodeId, handle){
+  const handleElement = document.querySelector(`[data-node-id="${nodeId}"] .node-handle-${handle}`);
+  if(!handleElement){
+    return {x:0, y:0};
+  }
+  const rect = handleElement.getBoundingClientRect();
+  return clientToCanvasPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
+}
+
+function buildBezierPath(startX, startY, endX, endY, sourceHandle){
+  const dx = Math.abs(endX - startX);
+  const dy = Math.abs(endY - startY);
+  const spread = Math.max(48, Math.max(dx, dy) * 0.35);
+  let c1x = startX;
+  let c1y = startY;
+  let c2x = endX;
+  let c2y = endY;
+  if(sourceHandle === 'right'){
+    c1x += spread;
+    c2x -= spread;
+  }else if(sourceHandle === 'left'){
+    c1x -= spread;
+    c2x += spread;
+  }else if(sourceHandle === 'bottom'){
+    c1y += spread;
+    c2y -= spread;
+  }else{
+    c1y -= spread;
+    c2y += spread;
+  }
+  return `M ${startX} ${startY} C ${c1x} ${c1y}, ${c2x} ${c2y}, ${endX} ${endY}`;
+}
+
+function clearConnectionTargetHighlight(){
+  document.querySelectorAll('.connect-target').forEach((element) => element.classList.remove('connect-target'));
+}
+
+function setConnectionTargetHighlight(nodeId){
+  clearConnectionTargetHighlight();
+  if(!nodeId) return;
+  const element = getNodeElement(nodeId);
+  if(element){
+    element.classList.add('connect-target');
+  }
+}
+
+function getConnectionTargetAtPoint(clientX, clientY, sourceId){
+  const target = document.elementFromPoint(clientX, clientY)?.closest('[data-node-id]');
+  const targetId = target?.dataset?.nodeId || null;
+  if(!targetId || targetId === sourceId){
+    return null;
+  }
+  return targetId;
+}
+
+function startHandleGesture(event, nodeId, handle){
+  event.preventDefault();
+  event.stopPropagation();
+  closeAddMenu();
+  state.handleGesture = {
+    nodeId,
+    handle,
+    startClientX:event.clientX,
+    startClientY:event.clientY,
+    moved:false
+  };
+}
+
+function stopHandleGesture(){
+  state.handleGesture = null;
+  state.connectionDraft = {
+    active:false,
+    nodeId:null,
+    handle:null,
+    startX:0,
+    startY:0,
+    endX:0,
+    endY:0,
+    hoverTargetId:null
+  };
+  clearConnectionTargetHighlight();
+  renderAll();
+}
+
+function startNodeDrag(event, nodeId){
+  if(event.button !== 0) return;
+  if(event.target.closest('.node-handle')) return;
+  const project = currentProject();
+  const node = getNode(project, nodeId);
+  if(!node || node.flowRole !== 'custom') return;
+  state.dragSession = {
+    nodeId,
+    element:event.currentTarget,
+    startX:event.clientX,
+    startY:event.clientY,
+    baseX:node.x,
+    baseY:node.y,
+    moved:false
+  };
+}
+
+function handleGlobalPointerMove(event){
+  const project = currentProject();
+  if(state.dragSession && project){
+    const node = getNode(project, state.dragSession.nodeId);
+    if(!node) return;
+    const nextX = state.dragSession.baseX + (event.clientX - state.dragSession.startX) / state.zoom;
+    const nextY = state.dragSession.baseY + (event.clientY - state.dragSession.startY) / state.zoom;
+    if(!state.dragSession.moved && Math.hypot(nextX - state.dragSession.baseX, nextY - state.dragSession.baseY) < 4){
+      return;
+    }
+    state.dragSession.moved = true;
+    node.x = Math.round(nextX);
+    node.y = Math.round(nextY);
+    state.dragSession.element.classList.add('dragging');
+    state.dragSession.element.style.transform = `translate(${node.x}px, ${node.y}px)`;
+    scheduleDrawLinks();
+    return;
+  }
+
+  if(state.handleGesture){
+    const distance = Math.hypot(event.clientX - state.handleGesture.startClientX, event.clientY - state.handleGesture.startClientY);
+    if(!state.handleGesture.moved && distance < 5){
+      return;
+    }
+    if(!state.handleGesture.moved){
+      const start = getHandleCenter(state.handleGesture.nodeId, state.handleGesture.handle);
+      state.handleGesture.moved = true;
+      state.connectionDraft.active = true;
+      state.connectionDraft.nodeId = state.handleGesture.nodeId;
+      state.connectionDraft.handle = state.handleGesture.handle;
+      state.connectionDraft.startX = start.x;
+      state.connectionDraft.startY = start.y;
+    }
+    const point = clientToCanvasPoint(event.clientX, event.clientY);
+    state.connectionDraft.endX = point.x;
+    state.connectionDraft.endY = point.y;
+    state.connectionDraft.hoverTargetId = getConnectionTargetAtPoint(event.clientX, event.clientY, state.handleGesture.nodeId);
+    setConnectionTargetHighlight(state.connectionDraft.hoverTargetId);
+    scheduleDrawLinks();
+  }
+}
+
+function handleGlobalPointerUp(event){
+  if(state.dragSession){
+    if(state.dragSession.moved){
+      state.dragClickSuppressUntil = performance.now() + 180;
+    }
+    state.dragSession.element.classList.remove('dragging');
+    state.dragSession = null;
+    scheduleDrawLinks();
+    return;
+  }
+  if(!state.handleGesture) return;
+
+  if(state.handleGesture.moved && state.connectionDraft.active){
+    const targetId = getConnectionTargetAtPoint(event.clientX, event.clientY, state.handleGesture.nodeId);
+    if(targetId){
+      connectNodes(state.handleGesture.nodeId, state.handleGesture.handle, targetId);
+    }else{
+      showToast('已取消连线');
+    }
+    stopHandleGesture();
+    return;
+  }
+
+  const project = currentProject();
+  const sourceNode = getNode(project, state.handleGesture.nodeId);
+  openAddMenuAt(event.clientX, event.clientY, inferPreferredKind(sourceNode, state.handleGesture.handle), {
+    sourceNodeId:state.handleGesture.nodeId,
+    sourceHandle:state.handleGesture.handle
+  });
+  stopHandleGesture();
+}
+
+function drawLinks(){
+  const project = currentProject();
+  const layer = document.getElementById('linksLayer');
+  const scaleRoot = document.getElementById('canvasScale');
+  if(!project){
+    layer.innerHTML = '';
+    return;
+  }
+  const width = Math.max(scaleRoot.scrollWidth, scaleRoot.offsetWidth);
+  const height = Math.max(scaleRoot.scrollHeight, scaleRoot.offsetHeight);
+  layer.setAttribute('width', width);
+  layer.setAttribute('height', height);
+  layer.setAttribute('viewBox', `0 0 ${width} ${height}`);
+  const paths = [];
+  const rootRect = scaleRoot.getBoundingClientRect();
+
+  project.edges.forEach((edge) => {
+    const fromEl = getNodeElement(edge.source);
+    const toEl = getNodeElement(edge.target);
+    if(!fromEl || !toEl || fromEl.offsetParent === null || toEl.offsetParent === null) return;
+    const fromHandle = document.querySelector(`[data-node-id="${edge.source}"] .node-handle-${edge.sourceHandle}`);
+    const toHandle = document.querySelector(`[data-node-id="${edge.target}"] .node-handle-${edge.targetHandle}`);
+    if(!fromHandle || !toHandle) return;
+    const fromRect = fromHandle.getBoundingClientRect();
+    const toRect = toHandle.getBoundingClientRect();
+    const startX = (fromRect.left - rootRect.left + fromRect.width / 2) / state.zoom;
+    const startY = (fromRect.top - rootRect.top + fromRect.height / 2) / state.zoom;
+    const endX = (toRect.left - rootRect.left + toRect.width / 2) / state.zoom;
+    const endY = (toRect.top - rootRect.top + toRect.height / 2) / state.zoom;
+    const sourceNode = getNode(project, edge.source);
+    paths.push(`
+      <path class="link-path ${sourceNode.kind}" d="${buildBezierPath(startX, startY, endX, endY, edge.sourceHandle)}"></path>
+      <circle class="link-dot" cx="${endX}" cy="${endY}" r="2.6"></circle>
+    `);
+  });
+
+  if(state.connectionDraft.active){
+    const targetId = state.connectionDraft.hoverTargetId;
+    let endX = state.connectionDraft.endX;
+    let endY = state.connectionDraft.endY;
+    if(targetId){
+      const targetNode = getNode(project, targetId);
+      const targetHandle = inferTargetHandle(state.connectionDraft.handle, targetNode);
+      const handleCenter = getHandleCenter(targetId, targetHandle);
+      endX = handleCenter.x;
+      endY = handleCenter.y;
+    }
+    const path = buildBezierPath(
+      state.connectionDraft.startX,
+      state.connectionDraft.startY,
+      endX,
+      endY,
+      state.connectionDraft.handle
+    );
+    paths.push(`
+      <path class="link-path draft-glow" d="${path}"></path>
+      <path class="link-path draft-core" d="${path}"></path>
+    `);
+  }
+
+  layer.innerHTML = paths.join('');
+}
+
+function scheduleDrawLinks(){
+  cancelAnimationFrame(drawLinksFrame);
+  drawLinksFrame = requestAnimationFrame(drawLinks);
+}
+
+function handleCanvasDblClick(event){
+  if(event.target.closest('[data-node-id]')) return;
+  const fallback = currentProject()?.currentStep >= 3 ? 'video' : currentProject()?.currentStep >= 1 ? 'image' : 'text';
+  openAddMenuAt(event.clientX, event.clientY, fallback, {});
+}
+
+function handleCanvasWheel(event){
+  if(event.target.closest('input,textarea,select,#nodeEditor,.insight-inline,.node-editor')) return;
+  event.preventDefault();
+  const delta = event.deltaY > 0 ? -0.06 : 0.06;
+  adjustZoomAt(delta, event.clientX, event.clientY);
+}
+
+function bindStaticInputs(){
+  Object.entries(getInsightFieldMap()).forEach(([id, key]) => {
+    const element = document.getElementById(id);
+    element.addEventListener('input', (event) => commitInsightInput(id, event.target.value));
+    element.addEventListener('change', (event) => commitInsightFieldChange(key, event.target.value));
+  });
+  document.getElementById('insightProductUrl').addEventListener('keydown', handleInsightEnter);
+}
+
+document.addEventListener('click', (event) => {
+  if(!event.target.closest('#addMenu') && !event.target.closest('.add-node-btn') && !event.target.closest('.node-handle')){
+    closeAddMenu();
+  }
+  if(!event.target.closest('#nodeEditor') && !event.target.closest('[data-node-id]') && !event.target.closest('.prompt-preview') && !event.target.closest('.node-handle')){
+    closeNodeEditor();
+  }
+});
+
+document.getElementById('canvas').addEventListener('dblclick', handleCanvasDblClick);
+document.getElementById('canvas').addEventListener('wheel', handleCanvasWheel, {passive:false});
+document.getElementById('canvas').addEventListener('scroll', scheduleDrawLinks);
+window.addEventListener('resize', scheduleDrawLinks);
+window.addEventListener('pointermove', handleGlobalPointerMove);
+window.addEventListener('pointerup', handleGlobalPointerUp);
+
+bindStaticInputs();
+renderAll();
+</script>
+</body>
+</html>
